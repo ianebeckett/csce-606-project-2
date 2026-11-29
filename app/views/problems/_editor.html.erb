@@ -1,4 +1,5 @@
   <% language_path = local_assigns.fetch(:language_path) { ->(candidate) { problem_path(problem, language: candidate) } } %>
+  <%= javascript_include_tag "highlight.min", defer: true %>
   <section class="editor-panel" aria-labelledby="editor-title">
     <div class="panel-title"><h2 id="editor-title">Your solution</h2><span class="badge ruby"><%= Attempt.language_version(language) %></span></div>
     <nav class="language-selector" aria-label="Programming language">
@@ -11,7 +12,10 @@
     <%= form_with model: attempt, url: problem_attempts_path(problem), local: true do |form| %>
       <%= form.hidden_field :language, value: language %>
       <%= form.label :code, "#{Attempt.language_name(language)} source code" %>
-      <%= form.text_area :code, rows: ApplicationHelper::CODE_EDITOR_ROWS, spellcheck: false, class: "code-editor", data: { submit_on_ctrl_enter: "" } %>
+      <div class="code-editor-container" data-syntax-language="<%= language %>">
+        <pre class="code-highlight" aria-hidden="true"></pre>
+        <%= form.text_area :code, rows: ApplicationHelper::CODE_EDITOR_ROWS, spellcheck: false, wrap: "off", class: "code-editor", data: { submit_on_ctrl_enter: "" } %>
+      </div>
       <% if problem.ready_for_judging? %>
         <%= form.submit "Submit #{Attempt.language_name(language)} solution (Ctrl + Enter)", class: "button" %>
       <% else %>

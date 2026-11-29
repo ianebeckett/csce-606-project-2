@@ -18,6 +18,13 @@ These are suite-wide thresholds, not per-feature scores; reviewers still check
 that each story has meaningful happy/sad acceptance tests and unit tests.
 JavaScript and template coverage are outside this Ruby measurement.
 
+Browser checks exercise the native editor, its four grammars, editing behavior,
+and highlighting and JavaScript fallbacks. Install Node dependencies with
+`npm ci`, then run `npm run test:editor`. The checks use an installed Chrome or
+Chromium; set `CHROME_PATH` if it is not in a standard location. They use a
+local test fixture rather than the Rails server; the request and Cucumber tests
+cover the server-rendered practice and interview forms.
+
 ## Test speed and external services
 
 AI responses and failures are mocked, including the interview scenario that
