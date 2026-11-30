@@ -213,6 +213,41 @@ RSpec.describe Submission do
         [ { "line" => 5, "column" => 14, "message" => "no match for 'operator-'" } ])
     end
 
+    it "drops errors from non-system files even after a required-from-here line" do
+      result = diagnose_with(code: "a\nb\n") do |path|
+        "#{path}:#{header_lines + 1}:14:   required from here\n" \
+          "/tmp/codecoach-x/submission.cpp:40:9: error: narrowing 987654321 to 'char'\n"
+      end
+
+      expect(result.fetch("diagnostics")).to eq("kind" => "unknown", "items" => [])
+      expect(JSON.generate(result)).not_to include("987654321")
+    end
+
+    it "does not reuse a stale required-from-here location after a learner error" do
+      result = diagnose_with(code: "a\nb\n") do |path|
+        "#{path}:#{header_lines + 1}:14:   required from here\n" \
+          "#{path}:#{header_lines + 2}:1: error: first\n" \
+          "/usr/local/include/c++/16.2.0/bits/x.h:1:1: error: stale\n"
+      end
+
+      expect(result.dig("diagnostics", "items").map { |item| item["message"] }).to eq([ "first" ])
+    end
+
+    it "checks the learner file in a different directory from the wrapper" do
+      compile_file = check_file = nil
+      expect(command).to receive(:call).with(anything, timeout: 15).ordered do |arguments, timeout:|
+        compile_file = arguments.last
+        failed
+      end
+      expect(command).to receive(:call).with(anything, timeout: 5).ordered do |arguments, timeout:|
+        check_file = arguments.last
+        check("", status: 0)
+      end
+      executor.call(payload)
+
+      expect(File.dirname(check_file)).not_to eq(File.dirname(compile_file))
+    end
+
     it "drops library errors with no learner location and never keeps paths" do
       result = diagnose_with do |_path|
         "/usr/local/include/c++/16.2.0/bits/stl_algo.h:1914:50: error: no match for 'operator-'\n"

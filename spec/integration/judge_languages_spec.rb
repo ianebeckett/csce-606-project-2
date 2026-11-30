@@ -68,6 +68,14 @@ RSpec.describe Judge::DockerRunner, :integration, :docker do
       expect(JSON.generate(result)).not_to include("987654321")
     end
 
+    it "cannot reach the wrapper source through #include" do
+      code = "#define int char\n#include \"submission.cpp\"\n#undef int\n#{correct}"
+      result = run(code)
+
+      expect(result.fetch("status")).to eq("Compilation Error")
+      expect(JSON.generate(result)).not_to include("987654321")
+    end
+
     it "reports a harness mismatch for a misspelled method name" do
       result = run(correct.sub("containsDuplicate", "containsDuplicat"))
 

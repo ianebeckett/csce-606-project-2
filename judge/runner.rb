@@ -86,6 +86,7 @@ class Submission
   DIAGNOSTIC_TIMEOUT = 5
   MAX_DIAGNOSTICS = 10
   MAX_DIAGNOSTIC_MESSAGE = 300
+  SYSTEM_HEADER_PREFIX = "/usr/".freeze
   DIAGNOSTIC_LINE = /\A(?<file>[^:\n]+):(?<line>\d+):(?<column>\d+):\s+(?<kind>required from here|(?:fatal )?error: (?<message>.*))\z/
 
   def initialize(command: Command.new)
@@ -102,7 +103,7 @@ class Submission
       compilation = compile(language, files, directory)
       unless successful?(compilation)
         failure = result(COMPILATION_ERROR, outputs)
-        return language == "cpp" ? failure.merge("diagnostics" => cpp_diagnostics(directory, payload)) : failure
+        return language == "cpp" ? failure.merge("diagnostics" => cpp_diagnostics(payload)) : failure
       end
 
       inputs.each_index do |index|
@@ -417,12 +418,15 @@ class Submission
 
   # Recompile only CPP_HEADER + the learner's code (no main, no hidden inputs),
   # so nothing from the wrapper or the test cases can reach the diagnostics.
-  def cpp_diagnostics(directory, payload)
+  def cpp_diagnostics(payload)
     code = payload.fetch("code")
-    learner = File.join(directory, LEARNER_FILE)
-    File.write(learner, CPP_HEADER + code)
-    check = @command.call(
-      [ "g++", "-std=c++23", "-fsyntax-only", "-fdiagnostics-plain-output", learner ], timeout: DIAGNOSTIC_TIMEOUT)
+    # A fresh directory keeps the wrapper (hidden inputs) unreachable by #include.
+    check = Dir.mktmpdir("codecoach-diagnostics-", "/tmp") do |learner_directory|
+      learner = File.join(learner_directory, LEARNER_FILE)
+      File.write(learner, CPP_HEADER + code)
+      @command.call(
+        [ "g++", "-std=c++23", "-fsyntax-only", "-fdiagnostics-plain-output", learner ], timeout: DIAGNOSTIC_TIMEOUT)
+    end
     return diagnostics("harness", []) if successful?(check)
     return diagnostics("unknown", []) if check.timed_out || check.output_limited
 
@@ -447,8 +451,14 @@ class Submission
         last_learner_location = location if learner_file
         next
       end
-      location = last_learner_location unless learner_file
+      unless learner_file
+        # Only compiler/system headers may borrow the learner's call site.
+        next unless match[:file].start_with?(SYSTEM_HEADER_PREFIX)
+
+        location = last_learner_location
+      end
       next unless location
+      last_learner_location = nil if learner_file
 
       line = location.first - CPP_HEADER.lines.count
       line = count if line == count + 1
