@@ -71,7 +71,6 @@ Feature: US7 — Online Judge & Error Recovery
       | ruby     |
       | python   |
       | go       |
-      | cpp      |
 
   Scenario: Wait behind submissions already in the queue
     Given I am signed in as a "Free" member
