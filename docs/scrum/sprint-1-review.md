@@ -1,7 +1,5 @@
 # Sprint review
 
-
-
 ## What We Have Done
 
 1. US1 - Roadmap and prerequisites by Ian Beckett
