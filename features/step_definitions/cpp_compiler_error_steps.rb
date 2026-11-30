@@ -76,3 +76,9 @@ Given("the judge returns an unreadable C++ error list") do
     "status" => "Compilation Error", "outputs" => [], "runtime" => "C++23 (GCC 16.2.0)",
     "diagnostics" => { "kind" => "code", "items" => [ { "line" => 999, "column" => 1, "message" => "x" } ] })
 end
+
+Then("no compiler errors are listed under my code") do
+  expect(page).not_to have_css(".compiler-error")
+  expect(page).not_to have_css("ol.review-code")
+  expect(page).not_to have_content("See the errors under your code")
+end

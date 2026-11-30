@@ -26,3 +26,4 @@ Feature: C++ compiler errors
     And judging finishes
     Then I see the "Compilation Error" verdict and a passed-case count
     And the page says that my code could not be compiled
+    And no compiler errors are listed under my code
