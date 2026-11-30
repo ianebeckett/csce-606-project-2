@@ -86,6 +86,7 @@ RSpec.describe "Turn-based interview", type: :request do
       expect(response.body).to include("Python source code", "Python 3.15.2")
       document = Nokogiri::HTML(response.body)
       expect(document.at_css('input[name="attempt[language]"]')["value"]).to eq("python")
+      expect(document.at_css("div[data-syntax-language]")["data-syntax-language"]).to eq("python")
       expect(document.at_css('a[aria-current="page"]')["href"])
         .to eq(problem_interview_path(problem, language: "python"))
     end

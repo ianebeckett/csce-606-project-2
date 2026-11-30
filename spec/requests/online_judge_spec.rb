@@ -121,6 +121,8 @@ RSpec.describe "Online Judge requests", type: :request do
       document = Nokogiri::HTML(response.body)
       expect(document.at_css('input[name="attempt[language]"]')["value"]).to eq(language)
       expect(response.body).to include("#{Attempt.language_name(language)} source code")
+      expect(document.at_css("div[data-syntax-language]")["data-syntax-language"]).to eq(language)
+      expect(document.at_css('textarea[name="attempt[code]"]')["wrap"]).to eq("off")
     end
   end
 
