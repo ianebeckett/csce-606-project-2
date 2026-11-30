@@ -24,6 +24,7 @@ RSpec.describe Judge::Diagnostics do
       valid.merge("items" => [ item.merge("line" => 0) ]),
       valid.merge("items" => [ item.merge("line" => code.lines.count + 1) ]),
       valid.merge("items" => [ item.merge("column" => "3") ]),
+      valid.merge("items" => [ item.merge("column" => 0) ]),
       valid.merge("items" => [ item.merge("message" => 5) ]),
       valid.merge("items" => [ item.merge("message" => "a" * 301) ])
     ]

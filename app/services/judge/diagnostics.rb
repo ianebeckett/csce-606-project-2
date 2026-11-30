@@ -35,7 +35,7 @@ module Judge
         column = item["column"]
         message = item["message"]
         return unless line.is_a?(Integer) && line.between?(1, line_count)
-        return unless column.is_a?(Integer) && column >= 0
+        return unless column.is_a?(Integer) && column >= 1
         return unless message.is_a?(String) && message.length <= MAX_MESSAGE
 
         { "line" => line, "column" => column, "message" => message }
