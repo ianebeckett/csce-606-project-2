@@ -7,7 +7,7 @@ module ExecutorSteps
 
   # Run the real payload builder and executor; replace only compiler/process I/O.
   # Strict expectations also reject execution of cases after the first failure.
-  def use_scripted_executor(compilation: executor_result, &case_results)
+  def use_scripted_executor(compilation: executor_result, diagnostic_check: nil, &case_results)
     runner = instance_double(Judge::DockerRunner)
     allow(Judge::Runner).to receive(:build).and_return(runner)
     expect(runner).to receive(:call) do |code:, language:, problem:, inputs:|
@@ -17,6 +17,9 @@ module ExecutorSteps
 
       command = instance_double(Command)
       expect(command).to receive(:call).with(anything, timeout: Judge::DockerRunner::COMPILE_TIMEOUT).ordered.and_return(compilation)
+      if language == "cpp" && diagnostic_check
+        expect(command).to receive(:call).with(anything, timeout: Submission::DIAGNOSTIC_TIMEOUT).ordered.and_return(diagnostic_check)
+      end
       Array(case_results&.call(problem)).each do |result|
         expect(command).to receive(:call).with(anything, timeout: Judge::DockerRunner::CASE_TIMEOUT).ordered.and_return(result)
       end

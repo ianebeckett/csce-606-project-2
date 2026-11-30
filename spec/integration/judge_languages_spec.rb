@@ -49,4 +49,30 @@ RSpec.describe Judge::DockerRunner, :integration, :docker do
       end
     end
   end
+
+  context "C++ diagnostics" do
+    let(:problem) { Problem.find_by!(slug: "contains-duplicate") }
+    let(:secret_input) { { "args" => [ [ 987_654_321, 1 ] ] } }
+    let(:correct) { LanguageSolutions::CORRECT.fetch("cpp").fetch("contains-duplicate") }
+
+    def run(code)
+      described_class.new.call(code: code, language: "cpp", problem: problem, inputs: [ secret_input ])
+    end
+
+    it "reports a learner syntax error at the learner's own line" do
+      # g++ reports a missing ';' at the next token, so keep that token on line 4.
+      result = run(correct.sub("nums.end());", "nums.end()) int unused = 0;"))
+
+      expect(result.fetch("diagnostics").fetch("kind")).to eq("code")
+      expect(result.dig("diagnostics", "items").map { |item| item["line"] }).to eq([ 4 ])
+      expect(JSON.generate(result)).not_to include("987654321")
+    end
+
+    it "reports a harness mismatch for a misspelled method name" do
+      result = run(correct.sub("containsDuplicate", "containsDuplicat"))
+
+      expect(result.fetch("diagnostics")).to eq("kind" => "harness", "items" => [])
+      expect(JSON.generate(result)).not_to include("987654321")
+    end
+  end
 end

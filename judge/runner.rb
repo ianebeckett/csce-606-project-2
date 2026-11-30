@@ -71,6 +71,22 @@ class Submission
   COMPILE_TIMEOUT = 15
   CASE_TIMEOUT = 4
   MAX_LIST_NODES = 5000
+  CPP_HEADER = <<~CPP.freeze
+    #include <bits/stdc++.h>
+    using namespace std;
+
+    struct ListNode {
+      int val;
+      ListNode* next;
+      ListNode(int value = 0, ListNode* next_node = nullptr) : val(value), next(next_node) {}
+    };
+
+  CPP
+  LEARNER_FILE = "learner.cpp".freeze
+  DIAGNOSTIC_TIMEOUT = 5
+  MAX_DIAGNOSTICS = 10
+  MAX_DIAGNOSTIC_MESSAGE = 300
+  DIAGNOSTIC_LINE = /\A(?<file>[^:\n]+):(?<line>\d+):(?<column>\d+):\s+(?<kind>required from here|(?:fatal )?error: (?<message>.*))\z/
 
   def initialize(command: Command.new)
     @command = command
@@ -84,7 +100,10 @@ class Submission
     Dir.mktmpdir("codecoach-", "/tmp") do |directory|
       files = prepare(directory, payload)
       compilation = compile(language, files, directory)
-      return result(COMPILATION_ERROR, outputs) unless successful?(compilation)
+      unless successful?(compilation)
+        failure = result(COMPILATION_ERROR, outputs)
+        return language == "cpp" ? failure.merge("diagnostics" => cpp_diagnostics(directory, payload)) : failure
+      end
 
       inputs.each_index do |index|
         execution = @command.call(run_arguments(language, files, index), timeout: CASE_TIMEOUT)
@@ -396,6 +415,50 @@ class Submission
     end
   end
 
+  # Recompile only CPP_HEADER + the learner's code (no main, no hidden inputs),
+  # so nothing from the wrapper or the test cases can reach the diagnostics.
+  def cpp_diagnostics(directory, payload)
+    code = payload.fetch("code")
+    learner = File.join(directory, LEARNER_FILE)
+    File.write(learner, CPP_HEADER + code)
+    check = @command.call(
+      [ "g++", "-std=c++23", "-fsyntax-only", "-fdiagnostics-plain-output", learner ], timeout: DIAGNOSTIC_TIMEOUT)
+    return diagnostics("harness", []) if successful?(check)
+    return diagnostics("unknown", []) if check.timed_out || check.output_limited
+
+    items = parse_diagnostics(check.stderr, code.lines.count)
+    diagnostics(items.empty? ? "unknown" : "code", items)
+  end
+
+  def diagnostics(kind, items)
+    { "kind" => kind, "items" => items }
+  end
+
+  def parse_diagnostics(stderr, count)
+    last_learner_location = nil
+    items = []
+    stderr.each_line(chomp: true) do |text|
+      match = DIAGNOSTIC_LINE.match(text.scrub)
+      next unless match
+
+      location = [ match[:line].to_i, match[:column].to_i ]
+      learner_file = File.basename(match[:file]) == LEARNER_FILE
+      if match[:message].nil?
+        last_learner_location = location if learner_file
+        next
+      end
+      location = last_learner_location unless learner_file
+      next unless location
+
+      line = location.first - CPP_HEADER.lines.count
+      line = count if line == count + 1
+      next unless line.between?(1, count)
+
+      items << { "line" => line, "column" => location.last, "message" => match[:message][0, MAX_DIAGNOSTIC_MESSAGE] }
+    end
+    items.uniq.first(MAX_DIAGNOSTICS)
+  end
+
   def cpp_source(payload)
     cases = payload.fetch("inputs").each_with_index.map do |input, index|
       declarations = input.fetch("args").each_with_index.map do |value, argument_index|
@@ -415,16 +478,7 @@ class Submission
     end.join
 
     <<~CPP
-      #include <bits/stdc++.h>
-      using namespace std;
-
-      struct ListNode {
-        int val;
-        ListNode* next;
-        ListNode(int value = 0, ListNode* next_node = nullptr) : val(value), next(next_node) {}
-      };
-
-      #{payload.fetch("code")}
+      #{CPP_HEADER}#{payload.fetch("code")}
 
       ListNode* buildList(const std::vector<int>& values) {
         ListNode* head = nullptr;
