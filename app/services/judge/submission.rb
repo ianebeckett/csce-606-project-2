@@ -1,6 +1,7 @@
 module Judge
   class Submission
     FLOAT_TOLERANCE = 0.00001
+    CODE_ERRORS_MESSAGE = "Your code could not be compiled. See the errors under your code.".freeze
     BLANK_CODE_MESSAGE = "Code can't be blank.".freeze
     RESULT_MESSAGES = {
       Attempt::COMPILATION_ERROR => "Your code could not be compiled.",
@@ -33,6 +34,7 @@ module Judge
         attempt.passed_cases += 1 if correct?(output, test_case.expected_output, attempt.problem.comparison)
       end
       status = result.fetch("status")
+      return save_compilation_error(attempt, result) if status == Attempt::COMPILATION_ERROR && attempt.language == "cpp"
       return save_result(attempt, status, RESULT_MESSAGES.fetch(status)) unless status == DockerRunner::SUCCESS_STATUS
       return save_result(attempt, Attempt::RUNTIME_ERROR, RESULT_MESSAGES.fetch(Attempt::RUNTIME_ERROR)) unless outputs.length == cases.length
 
@@ -43,11 +45,30 @@ module Judge
     end
 
     private
-    def save_result(attempt, verdict, message = nil)
+    def save_compilation_error(attempt, result)
+      diagnostics = Diagnostics.sanitize(result["diagnostics"], code: attempt.code)
+      message = RESULT_MESSAGES.fetch(Attempt::COMPILATION_ERROR)
+      if diagnostics
+        case diagnostics["kind"]
+        when "code" then message = CODE_ERRORS_MESSAGE
+        when "harness"
+          signature = Diagnostics.cpp_signature(attempt.problem)
+          if signature
+            message = "Your code compiles, but the judge could not call it. Your Solution class needs: #{signature}"
+          else
+            diagnostics = nil
+          end
+        end
+      end
+      save_result(attempt, Attempt::COMPILATION_ERROR, message, diagnostics: diagnostics)
+    end
+
+    def save_result(attempt, verdict, message = nil, diagnostics: nil)
       # Save the result of the student's coding attempt
       attempt.update!(
         judge_result: verdict,
-        error_message: message
+        error_message: message,
+        compiler_diagnostics: diagnostics
       )
       attempt
     end

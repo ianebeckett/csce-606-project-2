@@ -90,3 +90,51 @@ RSpec.describe Judge::Submission do
     expect(submission.reload.judge_result).to eq("Accepted")
   end
 end
+
+RSpec.describe Judge::Submission, "compiler diagnostics" do
+  before { seed_judge }
+  let(:problem) { Problem.find_by!(slug: "contains-duplicate") }
+  let(:code) { "class Solution {\npublic:\n  bool containsDuplicate(vector<int>& nums) { return x; }\n};\n" }
+  let(:attempt) do
+    create_user.practice_sessions.create!(problem: problem, started_at: Time.current)
+      .attempts.create!(code: code, language: "cpp")
+  end
+  let(:runner) { instance_double(Judge::DockerRunner) }
+  let(:item) { { "line" => 3, "column" => 5, "message" => "'x' was not declared" } }
+
+  def judge(diagnostics, record = attempt)
+    result = { "status" => "Compilation Error", "outputs" => [] }
+    result["diagnostics"] = diagnostics unless diagnostics == :none
+    allow(runner).to receive(:call).and_return(result)
+    described_class.new(runner: runner).call(record).reload
+  end
+
+  it "stores code diagnostics and points to them" do
+    result = judge({ "kind" => "code", "items" => [ item ] })
+    expect(result.compiler_diagnostics).to eq({ "kind" => "code", "items" => [ item ] })
+    expect(result.error_message).to eq("Your code could not be compiled. See the errors under your code.")
+  end
+
+  it "explains harness failures with the expected signature" do
+    result = judge({ "kind" => "harness", "items" => [] })
+    expect(result.compiler_diagnostics["kind"]).to eq("harness")
+    expect(result.error_message).to eq(
+      "Your code compiles, but the judge could not call it. Your Solution class needs: " \
+      "bool containsDuplicate(vector<int>& nums)")
+  end
+
+  it "drops malformed diagnostics without changing the verdict" do
+    result = judge({ "kind" => "code", "items" => [ item.merge("line" => 999) ] })
+    expect(result.judge_result).to eq("Compilation Error")
+    expect(result.compiler_diagnostics).to be_nil
+    expect(result.error_message).to eq("Your code could not be compiled.")
+  end
+
+  it "ignores diagnostics for Ruby" do
+    ruby = create_user.practice_sessions.create!(problem: problem, started_at: Time.current)
+      .attempts.create!(code: "def x; end", language: "ruby")
+    result = judge({ "kind" => "code", "items" => [ item ] }, ruby)
+    expect(result.compiler_diagnostics).to be_nil
+    expect(result.error_message).to eq("Your code could not be compiled.")
+  end
+end
