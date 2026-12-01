@@ -16,8 +16,9 @@ When("I submit C++ code missing a semicolon on line 4") do
     line = Submission::CPP_HEADER.lines.count + 4
     use_scripted_executor(
       compilation: executor_result(stderr: "private compiler output", exit_status: 1),
-      diagnostic_check: executor_result(
-        stderr: "/tmp/x/#{Submission::LEARNER_FILE}:#{line}:5: error: expected ';' before 'return'\n", exit_status: 1))
+      diagnostic_check: lambda do |learner|
+        executor_result(stderr: "#{learner}:#{line}:5: error: expected ';' before 'return'\n", exit_status: 1)
+      end)
   end
   submit_cpp_code(code)
 end

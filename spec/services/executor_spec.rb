@@ -314,6 +314,78 @@ RSpec.describe Submission do
       end
     end
 
+    {
+      "#embed" => "template<int...> struct T;\nT<\n#embed \"/tmp/marker.txt\"\n> t;\n",
+      "%:embed" => "%:embed \"/tmp/marker.txt\"\n",
+      "#/**/embed" => "#/**/embed \"/tmp/marker.txt\"\n",
+      "#line" => "#line 1 \"x/learner.cpp\"\nint x = ;\n",
+      "a quoted #include" => "#include \"x\"\n",
+      "an absolute #include" => "#include </etc/passwd>\n",
+      "a parent-directory #include" => "#include <../x>\n",
+      "#include_next" => "#include_next <vector>\n",
+      "#pragma" => "#pragma once\n",
+      "a backslash-spliced directive" => "#inc\\\nlude <x>\n",
+      "a backslash splice in a define" => "#define X \\\nY\n",
+      "a CRLF backslash splice" => "#define X \\\r\nY\n",
+      "a backslash-space splice" => "#emb\\ \ned \"/tmp/marker.txt\"\n",
+      "a lone-CR line break" => "int y;\r#embed \"/tmp/marker.txt\"\r",
+      "a # inside a string" => "const char* s = \"a#b\";\n",
+      "__has_include" => "#if __has_include(<vector>)\n#endif\n",
+      "__has_embed" => "#if __has_embed(\"x\")\n#endif\n",
+      "_Pragma" => "_Pragma(\"once\")\n",
+      "a universal character name" => "_\\u0050ragma(\"once\")\n",
+      "a stringizing define" => "#define S(x) #x\n"
+    }.each do |label, code|
+      it "skips the check for code using #{label}" do
+        payload["code"] = code
+        expect(command).to receive(:call).once.with(anything, timeout: 15).and_return(failed)
+
+        expect(executor.call(payload)).to eq(
+          "status" => "Compilation Error", "outputs" => [], "diagnostics" => { "kind" => "unknown", "items" => [] })
+      end
+    end
+
+    it "still checks code that only uses allowed preprocessor lines" do
+      code = "#include <vector>\n  # define ll long long\n#ifndef X\n#endif\r\n#include <bits/stdc++.h>\nclass Solution {"
+      result = diagnose_with(code: code) { |path| "#{path}:#{header_lines + 6}:1: error: expected '}'\n" }
+
+      expect(result.dig("diagnostics", "items")).to eq([ { "line" => 6, "column" => 1, "message" => "expected '}'" } ])
+    end
+
+    it "skips the check when the normal compile timed out" do
+      expect(command).to receive(:call).once.with(anything, timeout: 15)
+        .and_return(Command::Result.new("", "", nil, true, false))
+
+      expect(executor.call(payload)).to eq(
+        "status" => "Compilation Error", "outputs" => [], "diagnostics" => { "kind" => "unknown", "items" => [] })
+    end
+
+    it "keeps the Compilation Error when the check itself cannot run" do
+      expect(command).to receive(:call).with(anything, timeout: 15).ordered.and_return(failed)
+      expect(command).to receive(:call).with(anything, timeout: 5).ordered.and_raise(Errno::ENOENT)
+
+      expect(executor.call(payload)).to eq(
+        "status" => "Compilation Error", "outputs" => [], "diagnostics" => { "kind" => "unknown", "items" => [] })
+    end
+
+    it "drops errors from files that only look like system headers" do
+      result = diagnose_with(code: "a\nb\n") do |path|
+        "#{path}:#{header_lines + 1}:14:   required from here\n" \
+          "/usr/../tmp/x.txt:1:1: error: SECRET does not name a type\n"
+      end
+
+      expect(result.fetch("diagnostics")).to eq("kind" => "unknown", "items" => [])
+      expect(JSON.generate(result)).not_to include("SECRET")
+    end
+
+    it "removes the check's own directory from messages" do
+      result = diagnose_with(code: "a\n") do |path|
+        "#{path}:#{header_lines + 1}:1: error: '#{File.dirname(path)}/learner.cpp' is bad\n"
+      end
+
+      expect(result.dig("diagnostics", "items").first.fetch("message")).to eq("'learner.cpp' is bad")
+    end
+
     it "leaves other languages without diagnostics" do
       payload.merge!("language" => "ruby", "code" => "def x(")
       expect(command).to receive(:call).once.with(anything, timeout: 15).and_return(failed)

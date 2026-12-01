@@ -86,7 +86,18 @@ class Submission
   DIAGNOSTIC_TIMEOUT = 5
   MAX_DIAGNOSTICS = 10
   MAX_DIAGNOSTIC_MESSAGE = 300
-  SYSTEM_HEADER_PREFIX = "/usr/".freeze
+  SYSTEM_HEADER_ROOTS = %w[/usr/local/include/ /usr/include/ /usr/lib/gcc/].freeze
+  # Learner directives such as #embed, #line or a quoted #include can put other
+  # files' text into an error message, so the check only runs on code whose
+  # preprocessor use is limited to the lines below.
+  LINE_SPLICE = /\\[ \t\f\v]*[\r\n]/n
+  FORBIDDEN_DIAGNOSTIC_TEXT = /__has_include|__has_embed|_Pragma|\\[uUN]/n
+  DIRECTIVE_MARKER = /#|%:|\?\?=/n
+  SAFE_DIRECTIVES = [
+    %r{\A#\s*include\s*<(?<header>[A-Za-z0-9_][A-Za-z0-9_./+-]*)>\z}n,
+    /\A#\s*(?:define|undef)\s+[A-Za-z_]\w*\b(?<rest>.*)\z/n,
+    /\A#\s*(?:if|ifdef|ifndef|elif|else|endif)\b[^#%?]*\z/n
+  ].freeze
   DIAGNOSTIC_LINE = /\A(?<file>[^:\n]+):(?<line>\d+):(?<column>\d+):\s+(?<kind>required from here|(?:fatal )?error: (?<message>.*))\z/
 
   def initialize(command: Command.new)
@@ -103,7 +114,7 @@ class Submission
       compilation = compile(language, files, directory)
       unless successful?(compilation)
         failure = result(COMPILATION_ERROR, outputs)
-        return language == "cpp" ? failure.merge("diagnostics" => cpp_diagnostics(payload)) : failure
+        return language == "cpp" ? failure.merge("diagnostics" => cpp_diagnostics(payload, compilation)) : failure
       end
 
       inputs.each_index do |index|
@@ -418,8 +429,11 @@ class Submission
 
   # Recompile only CPP_HEADER + the learner's code (no main, no hidden inputs),
   # so nothing from the wrapper or the test cases can reach the diagnostics.
-  def cpp_diagnostics(payload)
+  def cpp_diagnostics(payload, compilation)
     code = payload.fetch("code")
+    return diagnostics("unknown", []) if compilation.timed_out || !safe_for_diagnostics?(code)
+
+    learner = nil
     # A fresh directory keeps the wrapper (hidden inputs) unreachable by #include.
     check = Dir.mktmpdir("codecoach-diagnostics-", "/tmp") do |learner_directory|
       learner = File.join(learner_directory, LEARNER_FILE)
@@ -430,15 +444,49 @@ class Submission
     return diagnostics("harness", []) if successful?(check)
     return diagnostics("unknown", []) if check.timed_out || check.output_limited
 
-    items = parse_diagnostics(check.stderr, code.lines.count)
+    items = parse_diagnostics(check.stderr, code.lines.count, learner)
     diagnostics(items.empty? ? "unknown" : "code", items)
+  rescue SystemCallError, IOError, ThreadError
+    diagnostics("unknown", [])
+  end
+
+  def safe_for_diagnostics?(code)
+    source = code.b
+    return false if source.match?(LINE_SPLICE) || source.match?(FORBIDDEN_DIAGNOSTIC_TEXT)
+
+    # g++ ends a line at a lone CR too, so split on every line terminator.
+    source.split(/\r\n|\r|\n/n).all? do |line|
+      line = line.strip
+      !line.match?(DIRECTIVE_MARKER) || safe_directive?(line)
+    end
+  end
+
+  def safe_directive?(line)
+    SAFE_DIRECTIVES.any? do |pattern|
+      match = pattern.match(line)
+      next false unless match
+
+      names = match.names
+      next !match[:header].include?("..") if names.include?("header")
+      next !match[:rest].match?(DIRECTIVE_MARKER) if names.include?("rest")
+
+      true
+    end
+  end
+
+  def system_header?(path)
+    return false unless path.start_with?("/") && !path.split("/").include?("..")
+
+    expanded = File.expand_path(path)
+    SYSTEM_HEADER_ROOTS.any? { |root| expanded.start_with?(root) }
   end
 
   def diagnostics(kind, items)
     { "kind" => kind, "items" => items }
   end
 
-  def parse_diagnostics(stderr, count)
+  def parse_diagnostics(stderr, count, learner)
+    sandbox = "#{File.dirname(learner)}/"
     last_learner_location = nil
     items = []
     stderr.each_line(chomp: true) do |text|
@@ -446,14 +494,14 @@ class Submission
       next unless match
 
       location = [ match[:line].to_i, match[:column].to_i ]
-      learner_file = File.basename(match[:file]) == LEARNER_FILE
+      learner_file = match[:file] == learner
       if match[:message].nil?
         last_learner_location = location if learner_file
         next
       end
       unless learner_file
         # Only compiler/system headers may borrow the learner's call site.
-        next unless match[:file].start_with?(SYSTEM_HEADER_PREFIX)
+        next unless system_header?(match[:file])
 
         location = last_learner_location
       end
@@ -464,7 +512,7 @@ class Submission
       line = count if line == count + 1
       next unless line.between?(1, count)
 
-      items << { "line" => line, "column" => location.last, "message" => match[:message][0, MAX_DIAGNOSTIC_MESSAGE] }
+      items << { "line" => line, "column" => location.last, "message" => match[:message].gsub(sandbox, "")[0, MAX_DIAGNOSTIC_MESSAGE] }
     end
     items.uniq.first(MAX_DIAGNOSTICS)
   end

@@ -18,7 +18,10 @@ module ExecutorSteps
       command = instance_double(Command)
       expect(command).to receive(:call).with(anything, timeout: Judge::DockerRunner::COMPILE_TIMEOUT).ordered.and_return(compilation)
       if language == "cpp" && diagnostic_check
-        expect(command).to receive(:call).with(anything, timeout: Submission::DIAGNOSTIC_TIMEOUT).ordered.and_return(diagnostic_check)
+        # A callable check receives the learner file's real path, which g++ reports.
+        expect(command).to receive(:call).with(anything, timeout: Submission::DIAGNOSTIC_TIMEOUT).ordered do |arguments, timeout:|
+          diagnostic_check.respond_to?(:call) ? diagnostic_check.call(arguments.last) : diagnostic_check
+        end
       end
       Array(case_results&.call(problem)).each do |result|
         expect(command).to receive(:call).with(anything, timeout: Judge::DockerRunner::CASE_TIMEOUT).ordered.and_return(result)

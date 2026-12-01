@@ -227,6 +227,27 @@ just a normal app deploy. The Nov 17 v19 deploy broke judging that way.
   Either half running alone is safe: the new app with the old judge gets
   no `diagnostics` (`nil`), and the old app ignores the extra key.
 
+## Amendment after final review
+
+The final review showed that learner code can read container files through
+the check: `#embed "/path"` inside a template argument list prints the file's
+bytes in the error message, and `#line N "/x/learner.cpp"` or a path like
+`/usr/../tmp/x` can make another file's error look like the learner's or a
+system header's. So:
+
+- The check runs only when the code passes an allow-list: no line splices; no
+  `__has_include`, `__has_embed`, `_Pragma` or `\u`/`\U`/`\N` escapes; and
+  every line containing `#`, `%:` or `??=` is exactly `#include <name>` (no
+  leading `/`, no `..`), `#define`/`#undef NAME ...` (no `#` after the name),
+  or `#if`/`#ifdef`/`#ifndef`/`#elif`/`#else`/`#endif`. Otherwise the result
+  is `unknown`, and the verdict does not change.
+- A non-learner file counts as a system header only when its path has no `..`
+  segment and its expanded path starts with `/usr/local/include/`,
+  `/usr/include/` or `/usr/lib/gcc/`.
+- The check is also skipped when the normal compile timed out, returns
+  `unknown` if it raises a system or IO error, and strips its own temp
+  directory from messages.
+
 ## Left to the builder
 
 - Exact parsing code and constant names.

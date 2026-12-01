@@ -76,6 +76,15 @@ RSpec.describe Judge::DockerRunner, :integration, :docker do
       expect(JSON.generate(result)).not_to include("987654321")
     end
 
+    it "never shows file bytes read with #embed" do
+      code = "template<int...> struct T;\nT<\n#embed \"/etc/os-release\"\n> t;\n#{correct}"
+      result = run(code)
+
+      expect(result.fetch("status")).to eq("Compilation Error")
+      expect(result.fetch("diagnostics")).to eq("kind" => "unknown", "items" => [])
+      expect(JSON.generate(result)).not_to match(/\d+, \d+, \d+/)
+    end
+
     it "reports a harness mismatch for a misspelled method name" do
       result = run(correct.sub("containsDuplicate", "containsDuplicat"))
 
