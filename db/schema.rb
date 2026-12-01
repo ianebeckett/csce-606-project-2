@@ -28,7 +28,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_000000) do
     t.jsonb "compiler_diagnostics"
     t.index ["judge_result"], name: "index_attempts_on_judge_result"
     t.index ["practice_session_id"], name: "index_attempts_on_practice_session_id"
-    t.check_constraint "language::text = ANY (ARRAY['ruby'::character varying::text, 'python'::character varying::text, 'go'::character varying::text, 'cpp'::character varying::text])", name: "attempts_supported_languages"
+    t.check_constraint "language::text = ANY (ARRAY['ruby'::character varying, 'python'::character varying, 'go'::character varying, 'cpp'::character varying]::text[])", name: "attempts_supported_languages"
     t.check_constraint "passed_cases >= 0 AND total_cases >= passed_cases", name: "attempts_case_counts"
   end
 
