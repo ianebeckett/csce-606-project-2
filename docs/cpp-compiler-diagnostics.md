@@ -23,13 +23,18 @@ prints a file's bytes in a template argument list, and `#line` can forge an
 error's file name. So the check is skipped (`unknown`) unless the code passes
 `safe_for_diagnostics?`:
 
+- no control characters other than tab, LF and CR (g++ reads NUL as a space,
+  so a backslash, NUL, then a line break is a splice);
 - no line splices (a backslash, optional spaces, then a line break);
 - none of `__has_include`, `__has_embed`, `_Pragma`, or a `\u`, `\U` or `\N`
   escape (g++ reads `_\u0050ragma` as `_Pragma`);
 - every line (split at CRLF, LF or a lone CR, which g++ also treats as a line
   break) that contains `#`, `%:` or `??=` is, once trimmed, exactly one of:
-  - `#include <name>`, where the name uses only letters, digits and `_./+-`,
-    does not start with `/` and has no `..`;
+  - `#include <name>`, where the name is on `ALLOWED_INCLUDES`:
+    `bits/stdc++.h`, the common C++23 standard library headers and a few C
+    headers (`assert.h`, `math.h`, ...). Other headers in the image, such as
+    freetype's, use computed `#include MACRO` lines that a learner `#define`
+    could steer;
   - `#define NAME ...` or `#undef NAME`, with no `#`, `%:` or `??=` after the
     name;
   - `#if`, `#ifdef`, `#ifndef`, `#elif`, `#else` or `#endif`, with no `#`, `%`

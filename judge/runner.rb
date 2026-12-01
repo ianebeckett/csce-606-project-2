@@ -91,7 +91,20 @@ class Submission
   # files' text into an error message, so the check only runs on code whose
   # preprocessor use is limited to the lines below.
   LINE_SPLICE = /\\[ \t\f\v]*[\r\n]/n
+  # g++ reads NUL as a space, so "\\\0\n" is a splice; reject all such bytes.
+  CONTROL_CHARACTER = /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/n
   FORBIDDEN_DIAGNOSTIC_TEXT = /__has_include|__has_embed|_Pragma|\\[uUN]/n
+  # Standard headers only: other image headers use computed #includes that a
+  # learner #define could steer.
+  ALLOWED_INCLUDES = %w[
+    bits/stdc++.h
+    algorithm any array atomic bit bitset cassert cctype cfloat charconv chrono climits cmath compare
+    complex concepts cstddef cstdint cstdio cstdlib cstring deque expected format forward_list
+    functional initializer_list iomanip ios iosfwd iostream istream iterator limits list map memory
+    numbers numeric optional ostream queue random ranges ratio set span sstream stack stdexcept string
+    string_view tuple type_traits unordered_map unordered_set utility variant vector
+    assert.h ctype.h limits.h math.h stdint.h stdio.h stdlib.h string.h
+  ].freeze
   DIRECTIVE_MARKER = /#|%:|\?\?=/n
   SAFE_DIRECTIVES = [
     %r{\A#\s*include\s*<(?<header>[A-Za-z0-9_][A-Za-z0-9_./+-]*)>\z}n,
@@ -452,7 +465,7 @@ class Submission
 
   def safe_for_diagnostics?(code)
     source = code.b
-    return false if source.match?(LINE_SPLICE) || source.match?(FORBIDDEN_DIAGNOSTIC_TEXT)
+    return false if [ CONTROL_CHARACTER, LINE_SPLICE, FORBIDDEN_DIAGNOSTIC_TEXT ].any? { |pattern| source.match?(pattern) }
 
     # g++ ends a line at a lone CR too, so split on every line terminator.
     source.split(/\r\n|\r|\n/n).all? do |line|
@@ -467,7 +480,7 @@ class Submission
       next false unless match
 
       names = match.names
-      next !match[:header].include?("..") if names.include?("header")
+      next ALLOWED_INCLUDES.include?(match[:header]) if names.include?("header")
       next !match[:rest].match?(DIRECTIVE_MARKER) if names.include?("rest")
 
       true

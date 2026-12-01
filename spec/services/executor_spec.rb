@@ -334,7 +334,12 @@ RSpec.describe Submission do
       "__has_embed" => "#if __has_embed(\"x\")\n#endif\n",
       "_Pragma" => "_Pragma(\"once\")\n",
       "a universal character name" => "_\\u0050ragma(\"once\")\n",
-      "a stringizing define" => "#define S(x) #x\n"
+      "a stringizing define" => "#define S(x) #x\n",
+      "a NUL splice" => "template<int...> struct T;\nT<\n%\\\0\n:embed \"/etc/os-release\"\n> t;\n",
+      "a lone NUL" => "int x = \0;\n",
+      "a control character" => "int x = \x01;\n",
+      "a non-standard header" => "#include <ft2build.h>\n",
+      "a non-standard header path" => "#include <freetype2/freetype/ftlogging.h>\n"
     }.each do |label, code|
       it "skips the check for code using #{label}" do
         payload["code"] = code
@@ -346,10 +351,10 @@ RSpec.describe Submission do
     end
 
     it "still checks code that only uses allowed preprocessor lines" do
-      code = "#include <vector>\n  # define ll long long\n#ifndef X\n#endif\r\n#include <bits/stdc++.h>\nclass Solution {"
-      result = diagnose_with(code: code) { |path| "#{path}:#{header_lines + 6}:1: error: expected '}'\n" }
+      code = "#include <vector>\n  # define ll long long\n#ifndef X\n#endif\r\n#include <bits/stdc++.h>\n#include <cstdint>\nclass Solution {"
+      result = diagnose_with(code: code) { |path| "#{path}:#{header_lines + 7}:1: error: expected '}'\n" }
 
-      expect(result.dig("diagnostics", "items")).to eq([ { "line" => 6, "column" => 1, "message" => "expected '}'" } ])
+      expect(result.dig("diagnostics", "items")).to eq([ { "line" => 7, "column" => 1, "message" => "expected '}'" } ])
     end
 
     it "skips the check when the normal compile timed out" do

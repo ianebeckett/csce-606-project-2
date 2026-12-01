@@ -235,10 +235,14 @@ bytes in the error message, and `#line N "/x/learner.cpp"` or a path like
 `/usr/../tmp/x` can make another file's error look like the learner's or a
 system header's. So:
 
-- The check runs only when the code passes an allow-list: no line splices; no
-  `__has_include`, `__has_embed`, `_Pragma` or `\u`/`\U`/`\N` escapes; and
-  every line containing `#`, `%:` or `??=` is exactly `#include <name>` (no
-  leading `/`, no `..`), `#define`/`#undef NAME ...` (no `#` after the name),
+- The check runs only when the code passes an allow-list: no control
+  characters other than tab, LF and CR (g++ treats NUL as a space, so
+  backslash + NUL + newline splices `%` and `:` into `%:`); no line splices;
+  no `__has_include`, `__has_embed`, `_Pragma` or `\u`/`\U`/`\N` escapes;
+  and every line containing `#`, `%:` or `??=` is exactly `#include <name>`
+  with a name from a fixed list of standard headers (other image headers use
+  computed includes a learner `#define` could steer), `#define`/`#undef NAME
+  ...` (no `#` after the name),
   or `#if`/`#ifdef`/`#ifndef`/`#elif`/`#else`/`#endif`. Otherwise the result
   is `unknown`, and the verdict does not change.
 - A non-learner file counts as a system header only when its path has no `..`

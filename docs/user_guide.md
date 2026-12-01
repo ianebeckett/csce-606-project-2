@@ -59,9 +59,9 @@ The compiler sometimes reports a missing `;` on the next line, because it only
 notices the problem when it reaches the next piece of code. If an error points
 at a line that looks fine, check the end of the line above it.
 
-If your code uses preprocessor features other than `#include <...>`, `#define`,
-`#undef` and `#if`, the page shows a general "could not be compiled" message
-instead of line-by-line errors.
+If your code uses preprocessor features other than standard library
+`#include <...>` lines, `#define`, `#undef` and `#if`, the page shows a general
+"could not be compiled" message instead of line-by-line errors.
 
 If your code compiles on its own but the judge cannot call it, the page shows
 the signature your `Solution` class needs. Compare it with your method name,
