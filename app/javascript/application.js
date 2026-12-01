@@ -1,5 +1,45 @@
 // Configure your import map in config/importmap.rb. Read more: https://github.com/rails/importmap-rails
 
+const setUpCodeEditors = () => {
+  document.querySelectorAll("[data-syntax-language]").forEach((container) => {
+    if (container.dataset.editorReady) return
+    const field = container.querySelector("textarea")
+    const highlight = container.querySelector(".code-highlight")
+    if (!field || !highlight) return
+
+    const render = () => {
+      try {
+        if (!window.hljs) throw new Error("Syntax highlighter is unavailable")
+        const result = window.hljs.highlight(field.value, {
+          language: container.dataset.syntaxLanguage,
+          ignoreIllegals: true
+        })
+        highlight.innerHTML = result.value + (field.value.endsWith("\n") ? "\n" : "")
+        highlight.scrollTop = field.scrollTop
+        highlight.scrollLeft = field.scrollLeft
+        container.classList.add("is-highlighted")
+      } catch (error) {
+        container.classList.remove("is-highlighted")
+        console.error("Syntax highlighting failed; using the plain-text editor.", error)
+      }
+    }
+
+    field.addEventListener("input", render)
+    field.addEventListener("scroll", () => {
+      highlight.scrollTop = field.scrollTop
+      highlight.scrollLeft = field.scrollLeft
+    })
+    container.dataset.editorReady = "true"
+    render()
+  })
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", setUpCodeEditors)
+} else {
+  setUpCodeEditors()
+}
+
 // Ctrl+Enter (Cmd+Enter on macOS) submits a textarea that opts in with
 // data-submit-on-ctrl-enter. Its form's button still works without JavaScript.
 document.addEventListener("keydown", (event) => {

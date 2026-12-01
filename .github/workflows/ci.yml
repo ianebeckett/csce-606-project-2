@@ -102,6 +102,11 @@ jobs:
       - name: Check application JavaScript syntax
         run: node --check app/javascript/application.js
 
+      - name: Check editor behavior in Chrome
+        run: |
+          npm ci
+          npm run test:editor
+
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
