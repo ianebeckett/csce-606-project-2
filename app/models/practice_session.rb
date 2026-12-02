@@ -27,7 +27,10 @@ class PracticeSession < ApplicationRecord
 
   def self.for_today(problem)
     now = Time.current
-    find_or_create_by!(problem: problem, practice_date: now.to_date) { |session| session.started_at = now }
+    find_or_create_by!(problem: problem, practice_date: now.to_date) do |session|
+      session.started_at = now
+      session.coach_persona = session.user.coach_persona if session.user
+    end
   end
 
   def coaching_locked?

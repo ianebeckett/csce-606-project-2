@@ -56,6 +56,39 @@ RSpec.describe "My account", type: :request do
     expect(user.reload.role).to eq("Free")
   end
 
+  describe "coach" do
+    before { sign_in(user) }
+
+    it "shows the current coach and offers Senior Grug" do
+      get account_path
+
+      expect(response.body).to include("Senior SWE", "Switch to Senior Grug")
+    end
+
+    it "switches the coach to Senior Grug and back" do
+      patch coach_account_path, params: { persona: "senior_grug" }
+
+      expect(response).to redirect_to(account_path)
+      expect(flash[:notice]).to eq("Senior Grug is your coach now.")
+      expect(user.reload.coach_persona).to eq("senior_grug")
+
+      get account_path
+      expect(response.body).to include("Switch to Senior SWE")
+
+      patch coach_account_path, params: { persona: "senior_swe" }
+      expect(user.reload.coach_persona).to eq("senior_swe")
+    end
+
+    it "rejects a coach that does not exist or a request without one" do
+      patch coach_account_path, params: { persona: "pirate" }
+      expect(flash[:alert]).to eq("That coach isn't available.")
+
+      patch coach_account_path
+      expect(flash[:alert]).to eq("That coach isn't available.")
+      expect(user.reload.coach_persona).to eq("senior_swe")
+    end
+  end
+
   describe "problem access" do
     before { sign_in(user) }
 
