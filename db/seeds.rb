@@ -1,9 +1,11 @@
 require_relative "judge_problems"
 
 ActiveRecord::Base.transaction do
-  JUDGE_PROBLEMS.each_with_index do |definition, index|
+  # Topics keep the order in which they first appear; a topic may hold several problems.
+  topic_names = JUDGE_PROBLEMS.map { |definition| definition.fetch(:topic) }.uniq
+  JUDGE_PROBLEMS.each do |definition|
     topic = Topic.find_or_initialize_by(name: definition.fetch(:topic))
-    topic.update!(position: index)
+    topic.update!(position: topic_names.index(topic.name))
     problem = Problem.find_or_initialize_by(slug: definition.fetch(:slug))
     interview = definition[:interview]
     problem.update!(

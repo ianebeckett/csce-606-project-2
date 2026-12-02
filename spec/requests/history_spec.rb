@@ -27,7 +27,7 @@ RSpec.describe "Learning history pages", type: :request do
       "Problems solved: 1",
       "Reviews scheduled: 1",
       problem.topic.name,
-      "1 / 1 problems solved",
+      "1 / #{problem.topic.problems.count} problems solved",
       problem.title,
       Attempt::ACCEPTED
     )
