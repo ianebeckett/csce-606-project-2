@@ -1,5 +1,10 @@
 <section class="coach-panel" aria-labelledby="coach-title">
-  <div class="panel-title"><h2 id="coach-title"><%= practice_session.coach_name %></h2></div>
+  <% other_persona, other_name = other_coach(practice_session.coach_persona) %>
+  <div class="panel-title">
+    <h2 id="coach-title"><%= practice_session.coach_name %></h2>
+    <%= button_to "Switch to #{other_name}", coach_account_path, method: :patch, params: { persona: other_persona },
+      class: "button button-quiet button-small", form_class: "coach-switch" %>
+  </div>
   <div class="coach-body">
     <%# The new stage's hint shines gold once, right after the coach passes a stage. %>
     <%= tag.p coaching_step_hint(practice_session), class: [ "coach-step", ("stage-shine" if coaching_stage_just_passed?) ], role: "status" %>
@@ -15,7 +20,13 @@
       data: { chat_form: "", chat_thinking: "#{practice_session.coach_name} is thinking" } do |form| %>
       <%= form.label :content, "Your message" %>
       <%= form.text_area :content, rows: 4, required: true, data: { submit_on_ctrl_enter: "" } %>
-      <%= form.submit "Send (Ctrl + Enter)", class: "button" %>
+      <div class="chat-actions">
+        <%= form.submit "Send (Ctrl + Enter)", class: "button" %>
+        <%# Start over belongs to its own form below; forms cannot nest. %>
+        <button type="submit" form="start-over-form" class="button button-quiet">Start over</button>
+      </div>
+      <p class="small muted chat-note">Start over clears today's coach conversation and resets the editor to the starter code. Your past submissions are kept.</p>
     <% end %>
+    <%= form_with url: problem_restart_path(problem), id: "start-over-form", local: true do %><% end %>
   </div>
 </section>

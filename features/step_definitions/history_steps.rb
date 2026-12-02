@@ -23,7 +23,7 @@ end
 Then("I see my attempt and topic progress") do
   expect(page).to have_link(@history_problem.title, href: history_path(@history_attempt))
   expect(page).to have_content(@history_problem.topic.name)
-  expect(page).to have_content("1 / 1 problems solved")
+  expect(page).to have_content("1 / #{@history_problem.topic.problems.count} problems solved")
   expect(page).to have_content(Attempt::ACCEPTED)
 end
 

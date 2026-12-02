@@ -13,6 +13,7 @@ class User < ApplicationRecord
   validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :password, length: { minimum: MINIMUM_PASSWORD_LENGTH }, allow_nil: true
   validates :role, inclusion: { in: ROLES }
+  validates :coach_persona, inclusion: { in: PracticeSession::COACH_NAMES.keys }
 
   def premium?
     role == "Premium"
@@ -20,6 +21,18 @@ class User < ApplicationRecord
 
   def change_role!(new_role)
     update!(role: new_role)
+  end
+
+  # Today's sessions switch too, so the new coach answers the next message.
+  def change_coach!(persona)
+    transaction do
+      update!(coach_persona: persona)
+      practice_sessions.where(practice_date: Time.current.to_date).update_all(coach_persona: persona)
+    end
+  end
+
+  def coach_name
+    PracticeSession::COACH_NAMES.fetch(coach_persona)
   end
 
   def solved_problem_ids

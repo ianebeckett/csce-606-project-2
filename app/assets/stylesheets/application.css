@@ -968,3 +968,7 @@ input[type=submit]:disabled { opacity: .65; cursor: progress; }
 .start-over p { margin: .6rem 0 0; }
 .button.button-quiet { background: transparent; color: var(--accent); }
 .button.button-quiet:hover { background: var(--topic-selected); }
+.button.button-small { padding: .4rem .75rem; font-size: .78rem; }
+.coach-switch { margin: 0; }
+.chat-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.chat-note { margin: .6rem 0 0; }

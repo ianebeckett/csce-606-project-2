@@ -5,7 +5,7 @@ RSpec.describe Problem, "interview content" do
 
   it "is interview-ready once seeded" do
     expect(described_class.all.map(&:interview_ready?)).to all(be(true))
-    expect(described_class.count).to eq(6)
+    expect(described_class.count).to eq(JUDGE_PROBLEMS.size)
   end
 
   it "is not interview-ready without a twist" do

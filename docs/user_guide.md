@@ -21,8 +21,13 @@ status. **Not solved** means you have no Accepted submission for that problem.
 erase that completion. Another member's work never changes your progress.
 
 Start with **Arrays & Hashing**. Mastering it unlocks **Two Pointers**, **Stack**,
-**Binary Search**, and **Linked List**. Master **Two Pointers** to unlock
+**Binary Search**, **Linked List**, **Dynamic Programming**, **Math & Bit
+Manipulation**, and **Greedy**. Master **Two Pointers** to unlock
 **Sliding Window**. Empty topics explain that no problems are available yet.
+
+Each topic holds three to five Easy problems, and a topic is mastered only when
+all of them are Accepted. To practice in any order, open **My account** and
+select **Unlock all problems**.
 
 ## Practice and review a submission
 
@@ -54,6 +59,20 @@ so you can retry later.
 
 Use **My submissions** to revisit your own attempts. **Try this problem again**
 restores your latest submitted code. Sign out when finished.
+
+## Choose your coach (Premium)
+
+The Socratic coach on each problem speaks as **Senior SWE** by default. Select
+**Switch to Senior Grug** at the top of the coach panel, or on **My account**,
+to be coached in the voice
+of the grug-brained developer instead: short plain words and a deep distrust
+of complexity. The coaching steps, the questions, and the editor lock are the
+same for both coaches; only the wording changes. The switch applies to your
+next message, including conversations you started today, and you can switch
+back at any time with **Switch to Senior SWE**.
+
+**Start over**, to the right of **Send**, clears today's conversation with the
+coach and resets the editor to the starter code. Your past submissions are kept.
 
 ## AI code review (Premium)
 

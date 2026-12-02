@@ -48,11 +48,15 @@ RSpec.describe "Roadmap access", type: :request do
   it "unlocks from the current user's persisted judge results and never from request parameters" do
     other = create_user(email: "other@example.com")
     problem = arrays.problems.first
+    master_topic(other, arrays)
     other.practice_sessions.for_today(problem).attempts.create!(code: "private code", language: "ruby", judge_result: Attempt::ACCEPTED)
     sign_in(user)
     get problems_path(topic: pointers.id, user_id: other.id)
     expect(response).to have_http_status(:forbidden)
     user.practice_sessions.for_today(problem).attempts.create!(code: "my code", language: "ruby", judge_result: Attempt::ACCEPTED)
+    get problems_path(topic: arrays.id)
+    expect(response.body).to include("In Progress")
+    master_topic(user, arrays)
     get problems_path(topic: arrays.id)
     expect(response.body).to include("Mastered", "Accepted")
     expect(response.body).not_to include("private code")

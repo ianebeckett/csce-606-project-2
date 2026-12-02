@@ -18,6 +18,18 @@
   <% end %>
 </section>
 
+<section aria-labelledby="account-coach">
+  <h2 id="account-coach">Coach</h2>
+  <p>Your Socratic coach is <strong data-testid="coach"><%= current_user.coach_name %></strong>.</p>
+  <% if current_user.coach_persona == "senior_grug" %>
+    <p>Senior Grug asks the same questions in grug-brained developer speak. Senior SWE keeps it professional.</p>
+    <%= button_to "Switch to Senior SWE", coach_account_path, method: :patch, params: { persona: "senior_swe" }, class: "button" %>
+  <% else %>
+    <p>Senior Grug asks the same questions in grug-brained developer speak: short words, no love for complexity.</p>
+    <%= button_to "Switch to Senior Grug", coach_account_path, method: :patch, params: { persona: "senior_grug" }, class: "button" %>
+  <% end %>
+</section>
+
 <section aria-labelledby="account-problem-access">
   <h2 id="account-problem-access">Problem access</h2>
   <% if current_user.all_problems_unlocked? %>

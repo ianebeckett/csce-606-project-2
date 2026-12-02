@@ -42,6 +42,65 @@ RSpec.describe "Coaching messages", type: :request do
     end
   end
 
+  describe "with Senior Grug as the coach" do
+    let(:client) { Ai::FakeClient.new(reply: { message: "grug hear you. what output look like?", advance: false }.to_json) }
+
+    before do
+      premium.change_coach!("senior_grug")
+      use_ai_client(client)
+      sign_in(premium)
+      tell_coach("Return true if any number appears twice.")
+    end
+
+    it "prompts the model in the grug voice and labels the dialogue with his name" do
+      expect(client.last_system).to include("You are Senior Grug", "grug-brained developer", "Never write code")
+      expect(client.last_system).not_to include("You are Senior SWE")
+      expect(client.last_prompt).to include("Candidate: Return true if any number appears twice.")
+    end
+
+    it "shows Senior Grug on the problem page" do
+      get problem_path(problem)
+
+      expect(response.body).to include("Senior Grug", "grug hear you. what output look like?")
+      expect(Nokogiri::HTML(response.body).at_css("#coach-title").text).to eq("Senior Grug")
+    end
+  end
+
+  describe "the chat area controls" do
+    before { sign_in(premium) }
+
+    def chat = Nokogiri::HTML(response.body).at_css(".coach-panel")
+
+    it "offers the coach switch in the chat header and returns to the problem" do
+      get problem_path(problem)
+      expect(chat.at_css(".panel-title form.coach-switch button").text).to eq("Switch to Senior Grug")
+
+      patch coach_account_path, params: { persona: "senior_grug" }, headers: { "HTTP_REFERER" => problem_url(problem) }
+      expect(response).to redirect_to(problem_url(problem))
+      expect(flash[:notice]).to eq("Senior Grug is your coach now.")
+
+      get problem_path(problem)
+      expect(chat.at_css("#coach-title").text).to eq("Senior Grug")
+      expect(chat.at_css(".panel-title form.coach-switch button").text).to eq("Switch to Senior SWE")
+    end
+
+    it "puts Start over right after Send, and only in the chat area" do
+      get problem_path(problem)
+
+      labels = chat.css(".chat-actions [type=submit]").map { |button| button["value"] || button.text }
+      expect(labels).to eq([ "Send (Ctrl + Enter)", "Start over" ])
+      expect(chat.at_css("form#start-over-form")["action"]).to eq(problem_restart_path(problem))
+      expect(response.body.scan("Start over</button>").size).to eq(1)
+    end
+
+    it "keeps Start over beside the description for a Free member, who has no chat" do
+      sign_in(create_user(email: "free@example.com", role: "Free"))
+      get problem_path(problem)
+
+      expect(Nokogiri::HTML(response.body).at_css(".description-panel .start-over button").text).to eq("Start over")
+    end
+  end
+
   describe "who can talk to the coach" do
     it "sends a logged-out visitor to sign in and saves nothing" do
       tell_coach("hello")
