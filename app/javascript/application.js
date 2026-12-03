@@ -201,6 +201,79 @@ const watchPendingResult = () => {
   setTimeout(poll, delay)
 }
 
+// Confetti for a passed coaching stage: two bursts from the bottom corners, drawn
+// on a canvas that removes itself. Members who ask for reduced motion get none.
+const CONFETTI_COLORS = [ "#c7b3ff", "#9ce9bf", "#ffd76a", "#ff9db0", "#8fd3ff", "#ffffff" ]
+const CONFETTI_PIECES = 160
+const CONFETTI_MS = 4500
+
+const launchConfetti = () => {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+  const canvas = document.createElement("canvas")
+  const context = canvas.getContext("2d")
+  if (!context) return
+
+  canvas.className = "confetti"
+  canvas.setAttribute("aria-hidden", "true")
+  canvas.width = window.innerWidth
+  canvas.height = window.innerHeight
+  // An open modal sits above the page, so the confetti has to be drawn inside it.
+  const host = document.querySelector("dialog[open]") || document.body
+  host.append(canvas)
+
+  const between = (low, high) => low + Math.random() * (high - low)
+  const pieces = Array.from({ length: CONFETTI_PIECES }, (_, index) => {
+    const fromLeft = index % 2 === 0
+    const angle = fromLeft ? between(-85, -30) : between(-150, -95)
+    const speed = between(0.01, 0.024) * canvas.height
+    return {
+      x: fromLeft ? 0 : canvas.width,
+      y: canvas.height,
+      // Wide screens need a longer sideways throw to reach the middle.
+      dx: Math.cos(angle * Math.PI / 180) * speed * Math.max(1, canvas.width / canvas.height * 0.7),
+      dy: Math.sin(angle * Math.PI / 180) * speed,
+      width: between(6, 12),
+      height: between(4, 8),
+      spin: between(0, Math.PI * 2),
+      spinSpeed: between(-0.3, 0.3),
+      color: CONFETTI_COLORS[index % CONFETTI_COLORS.length]
+    }
+  })
+
+  const startedAt = performance.now()
+  let lastFrameAt = startedAt
+  const draw = (now) => {
+    const elapsed = now - startedAt
+    if (elapsed > CONFETTI_MS) return canvas.remove()
+
+    // Speeds are per 1/60 s, so scale each step by the real frame time: the
+    // confetti then moves the same on a 60 Hz and a 144 Hz display.
+    const step = Math.min((now - lastFrameAt) / (1000 / 60), 3)
+    lastFrameAt = now
+    const drag = Math.pow(0.97, step)
+
+    context.clearRect(0, 0, canvas.width, canvas.height)
+    context.globalAlpha = Math.min(1, (CONFETTI_MS - elapsed) / 1000)
+    pieces.forEach((piece) => {
+      piece.dx *= drag
+      piece.dy = piece.dy * drag + canvas.height * 0.00013 * step
+      piece.x += piece.dx * step
+      piece.y += piece.dy * step
+      piece.spin += piece.spinSpeed * step
+      context.save()
+      context.translate(piece.x, piece.y)
+      context.rotate(piece.spin)
+      context.fillStyle = piece.color
+      // Squashing the height makes the piece look like it is tumbling.
+      context.fillRect(-piece.width / 2, -piece.height / 2, piece.width, piece.height * Math.cos(piece.spin * 2))
+      context.restore()
+    })
+    requestAnimationFrame(draw)
+  }
+  requestAnimationFrame(draw)
+}
+
 // After the reload, highlight the verdict once.
 const announceJudgedResult = () => {
   const card = document.querySelector(".result-card[data-attempt-id]")
@@ -208,6 +281,18 @@ const announceJudgedResult = () => {
 
   remember(JUDGED_KEY, null)
   card.classList.add("just-judged")
+}
+
+// The coach panel marks its step hint with stage-shine on the one page load
+// right after the coach passes a stage; celebrate that with confetti.
+const celebratePassedStage = () => {
+  if (document.querySelector(".coach-step.stage-shine")) launchConfetti()
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", celebratePassedStage)
+} else {
+  celebratePassedStage()
 }
 
 const setUpSubmissionPage = () => {

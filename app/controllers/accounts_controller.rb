@@ -17,7 +17,7 @@ class AccountsController < ApplicationController
 
   def coach
     current_user.change_coach!(params.require(:persona))
-    # The switch also sits in the coach panel, so return to the page it was used on.
+    # The switch sits in the coach panel, so return to the problem it was used on.
     redirect_back_or_to account_path, notice: "#{current_user.coach_name} is your coach now."
   rescue ActiveRecord::RecordInvalid, ActionController::ParameterMissing
     redirect_back_or_to account_path, alert: "That coach isn't available."

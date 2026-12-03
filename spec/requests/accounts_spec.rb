@@ -59,10 +59,10 @@ RSpec.describe "My account", type: :request do
   describe "coach" do
     before { sign_in(user) }
 
-    it "shows the current coach and offers Senior Grug" do
+    it "leaves the coach switch to the coach panel" do
       get account_path
 
-      expect(response.body).to include("Senior SWE", "Switch to Senior Grug")
+      expect(response.body).not_to include("Switch to Senior")
     end
 
     it "switches the coach to Senior Grug and back" do
@@ -71,9 +71,6 @@ RSpec.describe "My account", type: :request do
       expect(response).to redirect_to(account_path)
       expect(flash[:notice]).to eq("Senior Grug is your coach now.")
       expect(user.reload.coach_persona).to eq("senior_grug")
-
-      get account_path
-      expect(response.body).to include("Switch to Senior SWE")
 
       patch coach_account_path, params: { persona: "senior_swe" }
       expect(user.reload.coach_persona).to eq("senior_swe")
