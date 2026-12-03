@@ -12,6 +12,10 @@
     <%= form_with model: attempt, url: problem_attempts_path(problem), local: true do |form| %>
       <%= form.hidden_field :language, value: language %>
       <%= form.label :code, "#{Attempt.language_name(language)} source code" %>
+      <p id="code-editor-shortcuts" class="small muted" data-editor-shortcuts hidden>
+        <kbd>Tab</kbd> indents, <kbd>Shift</kbd> + <kbd>Tab</kbd> outdents, and <kbd>Enter</kbd> carries indentation.
+        Press <kbd>Esc</kbd> before <kbd>Tab</kbd> or <kbd>Shift</kbd> + <kbd>Tab</kbd> to move focus.
+      </p>
       <div class="code-editor-container" data-syntax-language="<%= language %>">
         <pre class="code-highlight" aria-hidden="true"></pre>
         <%= form.text_area :code, rows: ApplicationHelper::CODE_EDITOR_ROWS, spellcheck: false, wrap: "off", class: "code-editor", data: { submit_on_ctrl_enter: "" } %>

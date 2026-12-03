@@ -26,6 +26,7 @@ Feature: US1 — Roadmap & Problem Discovery
   @docker
   Scenario: A correct judged solution masters a topic and unlocks its dependent topic
     Given I am signed in as a "Free" member
+    And I have solved every "Arrays & Hashing" problem except "contains-duplicate"
     When I submit a correct Ruby solution for "contains-duplicate"
     And I open the roadmap after judging finishes
     Then the roadmap shows "Arrays & Hashing" as "Mastered"
@@ -54,11 +55,11 @@ Feature: US1 — Roadmap & Problem Discovery
     And I see "Contains Duplicate" with difficulty "Easy" and status "Not solved"
 
   Scenario: Empty topics explain that problems are not available yet
-    Given the topic "Dynamic Programming" has no problems
+    Given the topic "Graphs" has no problems
     And I am signed in as a "Free" member
-    When I select the "Dynamic Programming" topic
+    When I select the "Graphs" topic
     Then I see "No problems are available in this topic yet."
-    And the roadmap shows "Dynamic Programming" as "In Progress"
+    And the roadmap shows "Graphs" as "In Progress"
 
   Scenario: Examples show each input by name
     Given I am signed in as a "Free" member

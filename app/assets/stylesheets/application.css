@@ -974,3 +974,7 @@ input[type=submit]:disabled { opacity: .65; cursor: progress; }
 .review-code li > * { grid-column: 2; }
 .review-code pre { margin: 0; padding: .1rem 0; background: transparent; }
 .compiler-error { margin: .25rem 0 .5rem; padding: .4rem .75rem; border-left: 3px solid var(--alert-border); background: var(--alert-bg); color: var(--error-text); font-size: .9rem; overflow-wrap: anywhere; }
+.button.button-small { padding: .4rem .75rem; font-size: .78rem; }
+.coach-switch { margin: 0; }
+.chat-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.chat-note { margin: .6rem 0 0; }

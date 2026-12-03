@@ -17,6 +17,8 @@ Rails.application.routes.draw do
   resource :account, only: [ :show, :update ] do
     # User-study switch: open every topic regardless of prerequisites
     patch :problem_access
+    # Choose which persona the Socratic coach speaks as
+    patch :coach
   end
   resources :problems, only: [ :index, :show ] do
     resources :attempts, only: :create

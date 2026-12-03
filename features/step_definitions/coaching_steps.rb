@@ -17,6 +17,8 @@ When("I tell the coach {string}") do |text|
   click_button "Send"
 end
 
+Then("the coach panel is titled {string}") { |name| expect(page).to have_css("#coach-title", text: name) }
+
 Then("the code editor is locked") { expect(page).not_to have_field("Ruby source code") }
 
 Then("the code editor is unlocked") { expect(page).to have_field("Ruby source code") }

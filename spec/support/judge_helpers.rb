@@ -22,6 +22,14 @@ module JudgeHelpers
     user.practice_sessions.for_today(problem).update!(coaching_state: "complexity") if user.premium?
   end
 
+  # A topic is Mastered only when every one of its problems is Accepted.
+  def master_topic(user, topic)
+    topic.problems.each do |problem|
+      user.practice_sessions.for_today(problem).attempts.create!(
+        code: problem.starter_code, language: "ruby", judge_result: Attempt::ACCEPTED)
+    end
+  end
+
   def complete_prerequisites(user, topic)
     topic.prerequisites.each do |prerequisite|
       complete_prerequisites(user, prerequisite)

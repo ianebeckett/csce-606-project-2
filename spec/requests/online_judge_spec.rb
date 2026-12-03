@@ -16,7 +16,7 @@ RSpec.describe "Online Judge requests", type: :request do
       judging_started_at: 10.seconds.ago)
     session.attempts.create!(code: "other pending source", language: "ruby", total_cases: 6)
     sign_in(user)
-    code = "def contains_duplicate(nums); nums.uniq.length < nums.length; end"
+    code = "def contains_duplicate(nums)\n  nums.uniq.length < nums.length\nend\n"
 
     expect do
       post problem_attempts_path(problem), params: { attempt: { code: code, language: "ruby" } }
@@ -123,6 +123,7 @@ RSpec.describe "Online Judge requests", type: :request do
       expect(response.body).to include("#{Attempt.language_name(language)} source code")
       expect(document.at_css("div[data-syntax-language]")["data-syntax-language"]).to eq(language)
       expect(document.at_css('textarea[name="attempt[code]"]')["wrap"]).to eq("off")
+      expect(document.at_css("#code-editor-shortcuts[data-editor-shortcuts][hidden]").text).to include("Esc", "Tab")
     end
   end
 

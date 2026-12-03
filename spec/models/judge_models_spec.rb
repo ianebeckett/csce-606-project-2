@@ -3,11 +3,13 @@ require "rails_helper"
 RSpec.describe "Online Judge models" do
   before { seed_judge }
 
-  it "seeds one attributed Easy problem for every requested topic with at least five cases" do
+  it "seeds attributed Easy problems for every requested topic with at least five cases each" do
     expect(Topic.order(:position).pluck(:name)).to eq([
-      "Arrays & Hashing", "Two Pointers", "Stack", "Binary Search", "Sliding Window", "Linked List"
+      "Arrays & Hashing", "Two Pointers", "Stack", "Binary Search", "Sliding Window", "Linked List",
+      "Dynamic Programming", "Math & Bit Manipulation", "Greedy"
     ])
-    expect(Problem.count).to eq(6)
+    expect(Problem.count).to eq(JUDGE_PROBLEMS.size)
+    expect(Topic.all.map { |topic| topic.problems.count }).to all(be >= 3)
     Problem.find_each do |problem|
       expect(problem).to be_ready_for_judging
       expect(problem.difficulty).to eq("Easy")

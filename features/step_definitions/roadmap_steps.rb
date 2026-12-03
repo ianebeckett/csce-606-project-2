@@ -16,7 +16,7 @@ Then("I see {string} with difficulty {string} and status {string}") do |title, d
 end
 
 Then("I do not see problems from other topics") do
-  expect(page).to have_css(".problem-row", count: 1)
+  expect(page).to have_css(".problem-row", count: Topic.find_by!(name: "Arrays & Hashing").problems.count)
   expect(page).not_to have_content("Valid Palindrome")
 end
 
@@ -48,6 +48,12 @@ Then("I see that I must master {string} first") do |name|
   expect(page).to have_content("Topic locked")
   expect(page).to have_content(name)
   expect(page).not_to have_field("Ruby source code")
+end
+
+Given("I have solved every {string} problem except {string}") do |name, slug|
+  Topic.find_by!(name: name).problems.where.not(slug: slug).each do |problem|
+    @user.practice_sessions.for_today(problem).attempts.create!(code: problem.starter_code, language: "ruby", judge_result: Attempt::ACCEPTED)
+  end
 end
 
 Given("another member has mastered {string}") do |name|

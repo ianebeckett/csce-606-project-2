@@ -56,8 +56,8 @@ RSpec.describe "Learning history models" do
 
     progress = user.topic_progress.index_by { |entry| entry[:topic].id }
 
-    expect(progress.fetch(problem.topic.id)).to include(solved_count: 1, total_count: 1)
-    expect(progress.fetch(Problem.second.topic.id)).to include(solved_count: 0, total_count: 1)
+    expect(progress.fetch(problem.topic.id)).to include(solved_count: 1, total_count: problem.topic.problems.count)
+    expect(progress.fetch(Problem.second.topic.id)).to include(solved_count: 0, total_count: Problem.second.topic.problems.count)
   end
 
   it "requires a scheduled date for review schedules" do

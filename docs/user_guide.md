@@ -21,8 +21,13 @@ status. **Not solved** means you have no Accepted submission for that problem.
 erase that completion. Another member's work never changes your progress.
 
 Start with **Arrays & Hashing**. Mastering it unlocks **Two Pointers**, **Stack**,
-**Binary Search**, and **Linked List**. Master **Two Pointers** to unlock
+**Binary Search**, **Linked List**, **Dynamic Programming**, **Math & Bit
+Manipulation**, and **Greedy**. Master **Two Pointers** to unlock
 **Sliding Window**. Empty topics explain that no problems are available yet.
+
+Each topic holds three to five Easy problems, and a topic is mastered only when
+all of them are Accepted. To practice in any order, open **My account** and
+select **Unlock all problems**.
 
 ## Practice and review a submission
 
@@ -34,11 +39,18 @@ verdict, passed-case count, and saved source code. A problem must have at least
 five cases before it can be judged.
 
 With JavaScript enabled, the practice editor and the unlocked interview editor
-highlight the selected language. The editor remains a normal text field for
-keyboard editing, paste, and undo. If highlighting is unavailable or JavaScript
-is disabled, you can still edit and submit plain text. Selecting another
-language loads that language's saved or starter code, as before; submit your
-current work before switching if you want to keep it.
+highlight the selected language. **Tab** indents the current line or selected
+lines by four spaces in Python and two in Ruby, Go, and C++. **Shift+Tab**
+removes up to that many leading spaces or one leading tab. **Enter** copies
+the current line's leading whitespace. Press **Esc** before **Tab** or
+**Shift+Tab** to move focus out of the editor. Use the browser's usual undo
+and redo shortcuts. **Ctrl+Enter** or **Cmd+Enter** submits when the Submit
+button is available.
+
+If highlighting is unavailable or JavaScript is disabled, you can still edit
+and submit plain text. Selecting another language loads that language's saved
+or starter code. Submit your current work before switching if you want to keep
+it.
 
 Write only the requested method or function. The judge supplies `ListNode` and
 common standard-library names. C++ includes the pinned GCC `bits/stdc++.h`
@@ -78,6 +90,20 @@ At most 10 errors are shown, and the page says "Showing the first 10 errors."
 when there are more. Fix the first errors and submit again, since later ones are
 often caused by earlier ones. If no errors can be shown, you see "Your code
 could not be compiled." Ruby, Python, and Go keep their short messages.
+
+## Choose your coach (Premium)
+
+The Socratic coach on each problem speaks as **Senior SWE** by default. Select
+**Switch to Senior Grug** at the top of the coach panel, or on **My account**,
+to be coached in the voice
+of the grug-brained developer instead: short plain words and a deep distrust
+of complexity. The coaching steps, the questions, and the editor lock are the
+same for both coaches; only the wording changes. The switch applies to your
+next message, including conversations you started today, and you can switch
+back at any time with **Switch to Senior SWE**.
+
+**Start over**, to the right of **Send**, clears today's conversation with the
+coach and resets the editor to the starter code. Your past submissions are kept.
 
 ## AI code review (Premium)
 
