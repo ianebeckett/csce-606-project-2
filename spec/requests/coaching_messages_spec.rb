@@ -101,6 +101,45 @@ RSpec.describe "Coaching messages", type: :request do
     end
   end
 
+  describe "stage progress" do
+    before { sign_in(premium) }
+
+    it "marks the stage just passed on the next page only" do
+      use_ai_client(Ai::FakeClient.new(reply: { message: "Right.", advance: true }.to_json))
+
+      tell_coach("Return true if any number repeats.")
+      expect(flash[:coaching_stage_passed]).to eq("problem")
+
+      follow_redirect!
+      expect(response.body).to include("coach-step stage-shine", ">Step 2 of 3")
+      expect(response.body).not_to include("data-testid=\"editor-unlocked\"")
+
+      get problem_path(problem)
+      expect(response.body).not_to include("stage-shine")
+    end
+
+    it "announces the editor unlock after the approach is accepted" do
+      coaching_session(premium).update!(coaching_state: "approach")
+      use_ai_client(Ai::FakeClient.new(reply: { message: "Correct.", advance: true }.to_json))
+
+      tell_coach("Use a hash set.")
+      follow_redirect!
+
+      expect(response.body).to include("coach-step stage-shine", "data-testid=\"editor-unlocked\"", "editor-just-unlocked")
+    end
+
+    it "does not mark a stage when the coach does not advance or the final stage cannot" do
+      use_ai_client(Ai::FakeClient.new(reply: { message: "Say more.", advance: false }.to_json))
+      tell_coach("Not sure.")
+      expect(flash[:coaching_stage_passed]).to be_nil
+
+      coaching_session(premium).update!(coaching_state: "complexity")
+      use_ai_client(Ai::FakeClient.new(reply: { message: "O(n).", advance: true }.to_json))
+      tell_coach("It is O(n) time.")
+      expect(flash[:coaching_stage_passed]).to be_nil
+    end
+  end
+
   describe "who can talk to the coach" do
     it "sends a logged-out visitor to sign in and saves nothing" do
       tell_coach("hello")
