@@ -8,7 +8,7 @@ throughout the manifest, Dockerfile, and formation commands:
 web      Rails HTTP server
 queue    background JudgeSubmissionJob worker
 release  database migrations and idempotent judge seeds
-judge    two ready, single-use multi-language one-off dynos
+judge    single-use multi-language one-off dynos
 ```
 
 The `web`, `queue`, and `release` images come from separate targets in the root
@@ -16,8 +16,9 @@ The `web`, `queue`, and `release` images come from separate targets in the root
 as its build context. It contains `ready.rb`, `warmup.go`, and the isolated
 executor, without Rails source. The manifest omits `run`, so each image's
 `CMD` applies: in particular, `queue` starts `bundle exec ruby bin/judge-worker`.
-The judge formation stays at zero. The queue worker maintains two ready one-off
-`judge` dynos, consumes each at most once, and replenishes it when claimed.
+The judge formation stays at zero. When the ready pool is enabled, the queue
+worker prepares unused one-off `judge` dynos and replenishes the pool as it
+claims them.
 
 This design requires a one-time Container-stack conversion, two judge config
 vars, and a persistent Rails secret (`SECRET_KEY_BASE` or credentials configured
@@ -28,18 +29,40 @@ A Git merge cannot grant itself permission to call the Heroku Platform API.
 ## Data flow
 
 ```text
-Browser
-  -> web dyno saves Attempt as Pending
-  -> PostgreSQL delayed job
-  -> queue worker checks for jobs every second
-  -> claims one already-ready judge; starts a fresh replacement
-  -> single-use judge one-off dyno
-       stdin: source + fixed runtime + test inputs
-       stdout: status + outputs + fixed runtime
-  -> queue dyno compares outputs with expected outputs in Rails
-  -> queue dyno saves verdict and passed-case count
-  -> browser refreshes the saved Attempt
+[Browser] <-- HTTPS --> [web (Rails / Puma)] <-- HTTPS --> [OpenAI Responses API]
+                                   |     ^                   Premium features
+Save pending attempt and job       |     |  Read results and history
+                                   v     |
+[release] -- migrate and seed --> [Heroku Postgres]
+                                   |     ^
+Read job, attempt, and test cases  |     |  Save verdict and case counts
+                                   v     |
+                       [queue (Delayed Job worker)] <---> [Heroku Platform API]
+                                   |     ^             Launch and attach judge
+TLS: code, runtime, and inputs     |     |  TLS: status and actual outputs
+                                   v     |
+                             [judge (one-off dyno)]
 ```
+
+The Rails web process checks login and access to the requested feature.
+Submitting code saves a pending attempt and its Delayed Job record in one
+PostgreSQL transaction. The browser reads the owner's result through Rails.
+A full queue returns HTTP `503` with `Retry-After` and keeps the code in the form.
+[Background judging](background_judge.md#lifecycle)
+
+The queue worker checks for jobs every second and loads the attempt and test
+cases. It claims a dyno from the ready pool or uses the Heroku Platform API
+to launch one on demand. The attached TLS stream carries source, runtime
+metadata, and test inputs to the judge and returns execution status and actual
+outputs. The worker compares those outputs with the expected values in Rails
+and saves the verdict and passed-case count. If the judge service is
+unavailable, the worker retains the submission with `Judge Unavailable`.
+[Judging service](../app/services/judge/submission.rb)
+
+For configured Premium AI features, Rails calls the OpenAI Responses API.
+Code review sends the owner's code, problem description, and verdict. Rails
+saves the review as a `ConversationMessage`. An API failure leaves the saved
+submission available and displays an error. [Code review](../app/controllers/code_reviews_controller.rb)
 
 The Platform API request overrides environment values whose names contain
 `DATABASE`, `PASSWORD`, `SECRET`, `TOKEN`, `_KEY`, or `_URL` with empty strings
@@ -49,6 +72,29 @@ credentials therefore do not enter the submitted process environment.
 
 Any future config-var secret must use one of those conventional names or the
 scrubbing pattern must be updated before deployment.
+
+## Design decisions
+
+- **Run judging in a background worker.** Compilation and execution can take
+  longer than an interactive web request should wait. Saving the attempt and
+  job together lets Puma return a response while the worker runs the submission.
+  PostgreSQL retains queued work across process restarts. The worker must be
+  running to process jobs, and the browser can show `Pending` until a result
+  is saved. [Background judging (PR #44)](https://github.com/ianebeckett/csce-606-project-2/pull/44)
+- **Use a separate image and single-use dyno for submissions.** The judge
+  image contains the executor and language runtimes. Rails handles database
+  access and verdict calculation. This limits the files and application data
+  available to submitted code and adds dyno startup, attachment, and cleanup
+  to the worker's duties. [Multi-language judge (PR #87)](https://github.com/ianebeckett/csce-606-project-2/pull/87)
+- **Use an injectable AI client.** The shared client interface lets features
+  use the configured provider and lets tests exercise successful and failed
+  replies with `Ai::FakeClient`. The real HTTP integration is verified separately.
+  [AI client decision (ADR 0001)](adr/0001-injectable-ai-client.md)
+- **Allow the worker to prepare ready dynos.** Starting unused judge dynos
+  ahead of time cuts startup delay when a ready dyno is available. The worker
+  claims each dyno once and replenishes the pool. Idle dynos consume Heroku
+  resources, so the ready pool is configurable.
+  [Ready pool (PR #90)](https://github.com/ianebeckett/csce-606-project-2/pull/90)
 
 ## Runtime contract
 
@@ -197,6 +243,12 @@ evidence only. They do not validate a new release. On 2026-11-25, read-only
 inspection found v24 (`5acc546e`) running `queue.1` with `rake jobs:work` and no
 ready judge dynos. The revised manifest still needs the above deployment smoke
 test; local tests cannot establish production readiness or fresh latency figures.
+
+GitHub records a successful deployment of `f8a3914` to the `codecoach` app on
+December 2, 2026. The manifest defines the process types in the diagram.
+Inspect the live formation and ready pool when verifying a release.
+[Deployment revision](https://api.github.com/repos/ianebeckett/csce-606-project-2/deployments/8230960860) ·
+[Deployment status](https://api.github.com/repos/ianebeckett/csce-606-project-2/deployments/8230960860/statuses)
 
 ## Subsequent deployments
 
