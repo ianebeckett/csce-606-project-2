@@ -3,6 +3,7 @@ source "https://rubygems.org"
 ruby "4.0.10"
 
 gem "rails", "~> 8.1.4", ">= 8.1.4.1"
+gem "rack", "3.2.9"
 gem "propshaft"
 gem "pg", "~> 1.6"
 gem "puma", ">= 8.0.3", "< 9.0"
@@ -14,7 +15,7 @@ gem "tzinfo-data", platforms: %i[ windows jruby ]
 gem "bootsnap", require: false
 gem "kamal", require: false
 gem "thruster", require: false
-gem "image_processing", "~> 1.2"
+gem "image_processing", "2.0.3"
 
 group :development, :test do
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
