@@ -29,6 +29,10 @@ group :development, :test do
   gem "database_cleaner-active_record", "~> 2.2", require: false
 end
 
+group :test do
+  gem "cuprite", "~> 0.17", require: false
+end
+
 group :development do
   gem "web-console"
   gem "rubocop", require: false
