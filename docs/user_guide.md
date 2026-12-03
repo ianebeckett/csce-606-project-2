@@ -39,11 +39,18 @@ verdict, passed-case count, and saved source code. A problem must have at least
 five cases before it can be judged.
 
 With JavaScript enabled, the practice editor and the unlocked interview editor
-highlight the selected language. The editor remains a normal text field for
-keyboard editing, paste, and undo. If highlighting is unavailable or JavaScript
-is disabled, you can still edit and submit plain text. Selecting another
-language loads that language's saved or starter code, as before; submit your
-current work before switching if you want to keep it.
+highlight the selected language. **Tab** indents the current line or selected
+lines by four spaces in Python and two in Ruby, Go, and C++. **Shift+Tab**
+removes up to that many leading spaces or one leading tab. **Enter** copies
+the current line's leading whitespace. Press **Esc** before **Tab** or
+**Shift+Tab** to move focus out of the editor. Use the browser's usual undo
+and redo shortcuts. **Ctrl+Enter** or **Cmd+Enter** submits when the Submit
+button is available.
+
+If highlighting is unavailable or JavaScript is disabled, you can still edit
+and submit plain text. Selecting another language loads that language's saved
+or starter code. Submit your current work before switching if you want to keep
+it.
 
 Write only the requested method or function. The judge supplies `ListNode` and
 common standard-library names. C++ includes the pinned GCC `bits/stdc++.h`
