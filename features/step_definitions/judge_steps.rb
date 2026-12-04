@@ -98,7 +98,9 @@ end
 Given("the judge reports a compilation error") do
   next if ENV["JUDGE_INTEGRATION"] == "1"
 
-  use_scripted_executor(compilation: executor_result(stderr: "syntax error: private compiler output", exit_status: 1))
+  use_scripted_executor(
+    compilation: executor_result(stderr: "syntax error: private compiler output", exit_status: 1),
+    diagnostic_check: executor_result(stderr: "garbage", exit_status: 1))
 end
 
 Given("the executor fails after one case with {string}") do |failure|

@@ -71,6 +71,47 @@ class Submission
   COMPILE_TIMEOUT = 15
   CASE_TIMEOUT = 4
   MAX_LIST_NODES = 5000
+  CPP_HEADER = <<~CPP.freeze
+    #include <bits/stdc++.h>
+    using namespace std;
+
+    struct ListNode {
+      int val;
+      ListNode* next;
+      ListNode(int value = 0, ListNode* next_node = nullptr) : val(value), next(next_node) {}
+    };
+
+  CPP
+  LEARNER_FILE = "learner.cpp".freeze
+  DIAGNOSTIC_TIMEOUT = 5
+  MAX_DIAGNOSTICS = 10
+  MAX_DIAGNOSTIC_MESSAGE = 300
+  SYSTEM_HEADER_ROOTS = %w[/usr/local/include/ /usr/include/ /usr/lib/gcc/].freeze
+  # Learner directives such as #embed, #line or a quoted #include can put other
+  # files' text into an error message, so the check only runs on code whose
+  # preprocessor use is limited to the lines below.
+  LINE_SPLICE = /\\[ \t\f\v]*[\r\n]/n
+  # g++ reads NUL as a space, so "\\\0\n" is a splice; reject all such bytes.
+  CONTROL_CHARACTER = /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/n
+  FORBIDDEN_DIAGNOSTIC_TEXT = /__has_include|__has_embed|_Pragma|\\[uUN]/n
+  # Standard headers only: other image headers use computed #includes that a
+  # learner #define could steer.
+  ALLOWED_INCLUDES = %w[
+    bits/stdc++.h
+    algorithm any array atomic bit bitset cassert cctype cfloat charconv chrono climits cmath compare
+    complex concepts cstddef cstdint cstdio cstdlib cstring deque expected format forward_list
+    functional initializer_list iomanip ios iosfwd iostream istream iterator limits list map memory
+    numbers numeric optional ostream queue random ranges ratio set span sstream stack stdexcept string
+    string_view tuple type_traits unordered_map unordered_set utility variant vector
+    assert.h ctype.h limits.h math.h stdint.h stdio.h stdlib.h string.h
+  ].freeze
+  DIRECTIVE_MARKER = /#|%:|\?\?=/n
+  SAFE_DIRECTIVES = [
+    %r{\A#\s*include\s*<(?<header>[A-Za-z0-9_][A-Za-z0-9_./+-]*)>\z}n,
+    /\A#\s*(?:define|undef)\s+[A-Za-z_]\w*\b(?<rest>.*)\z/n,
+    /\A#\s*(?:if|ifdef|ifndef|elif|else|endif)\b[^#%?]*\z/n
+  ].freeze
+  DIAGNOSTIC_LINE = /\A(?<file>[^:\n]+):(?<line>\d+):(?<column>\d+):\s+(?<kind>required from here|(?:fatal )?error: (?<message>.*))\z/
 
   def initialize(command: Command.new)
     @command = command
@@ -84,7 +125,10 @@ class Submission
     Dir.mktmpdir("codecoach-", "/tmp") do |directory|
       files = prepare(directory, payload)
       compilation = compile(language, files, directory)
-      return result(COMPILATION_ERROR, outputs) unless successful?(compilation)
+      unless successful?(compilation)
+        failure = result(COMPILATION_ERROR, outputs)
+        return language == "cpp" ? failure.merge("diagnostics" => cpp_diagnostics(payload, compilation)) : failure
+      end
 
       inputs.each_index do |index|
         execution = @command.call(run_arguments(language, files, index), timeout: CASE_TIMEOUT)
@@ -396,6 +440,96 @@ class Submission
     end
   end
 
+  # Recompile only CPP_HEADER + the learner's code (no main, no hidden inputs),
+  # so nothing from the wrapper or the test cases can reach the diagnostics.
+  def cpp_diagnostics(payload, compilation)
+    code = payload.fetch("code")
+    return diagnostics("unknown", []) if compilation.timed_out || !safe_for_diagnostics?(code)
+
+    learner = nil
+    # A fresh directory keeps the wrapper (hidden inputs) unreachable by #include.
+    check = Dir.mktmpdir("codecoach-diagnostics-", "/tmp") do |learner_directory|
+      learner = File.join(learner_directory, LEARNER_FILE)
+      File.write(learner, CPP_HEADER + code)
+      @command.call(
+        [ "g++", "-std=c++23", "-fsyntax-only", "-fdiagnostics-plain-output", learner ], timeout: DIAGNOSTIC_TIMEOUT)
+    end
+    return diagnostics("harness", []) if successful?(check)
+    return diagnostics("unknown", []) if check.timed_out || check.output_limited
+
+    items = parse_diagnostics(check.stderr, code.lines.count, learner)
+    diagnostics(items.empty? ? "unknown" : "code", items)
+  rescue SystemCallError, IOError, ThreadError
+    diagnostics("unknown", [])
+  end
+
+  def safe_for_diagnostics?(code)
+    source = code.b
+    return false if [ CONTROL_CHARACTER, LINE_SPLICE, FORBIDDEN_DIAGNOSTIC_TEXT ].any? { |pattern| source.match?(pattern) }
+
+    # g++ ends a line at a lone CR too, so split on every line terminator.
+    source.split(/\r\n|\r|\n/n).all? do |line|
+      line = line.strip
+      !line.match?(DIRECTIVE_MARKER) || safe_directive?(line)
+    end
+  end
+
+  def safe_directive?(line)
+    SAFE_DIRECTIVES.any? do |pattern|
+      match = pattern.match(line)
+      next false unless match
+
+      names = match.names
+      next ALLOWED_INCLUDES.include?(match[:header]) if names.include?("header")
+      next !match[:rest].match?(DIRECTIVE_MARKER) if names.include?("rest")
+
+      true
+    end
+  end
+
+  def system_header?(path)
+    return false unless path.start_with?("/") && !path.split("/").include?("..")
+
+    expanded = File.expand_path(path)
+    SYSTEM_HEADER_ROOTS.any? { |root| expanded.start_with?(root) }
+  end
+
+  def diagnostics(kind, items)
+    { "kind" => kind, "items" => items }
+  end
+
+  def parse_diagnostics(stderr, count, learner)
+    sandbox = "#{File.dirname(learner)}/"
+    last_learner_location = nil
+    items = []
+    stderr.each_line(chomp: true) do |text|
+      match = DIAGNOSTIC_LINE.match(text.scrub)
+      next unless match
+
+      location = [ match[:line].to_i, match[:column].to_i ]
+      learner_file = match[:file] == learner
+      if match[:message].nil?
+        last_learner_location = location if learner_file
+        next
+      end
+      unless learner_file
+        # Only compiler/system headers may borrow the learner's call site.
+        next unless system_header?(match[:file])
+
+        location = last_learner_location
+      end
+      next unless location
+      last_learner_location = nil if learner_file
+
+      line = location.first - CPP_HEADER.lines.count
+      line = count if line == count + 1
+      next unless line.between?(1, count)
+
+      items << { "line" => line, "column" => location.last, "message" => match[:message].gsub(sandbox, "")[0, MAX_DIAGNOSTIC_MESSAGE] }
+    end
+    items.uniq.first(MAX_DIAGNOSTICS)
+  end
+
   def cpp_source(payload)
     cases = payload.fetch("inputs").each_with_index.map do |input, index|
       declarations = input.fetch("args").each_with_index.map do |value, argument_index|
@@ -415,16 +549,7 @@ class Submission
     end.join
 
     <<~CPP
-      #include <bits/stdc++.h>
-      using namespace std;
-
-      struct ListNode {
-        int val;
-        ListNode* next;
-        ListNode(int value = 0, ListNode* next_node = nullptr) : val(value), next(next_node) {}
-      };
-
-      #{payload.fetch("code")}
+      #{CPP_HEADER}#{payload.fetch("code")}
 
       ListNode* buildList(const std::vector<int>& values) {
         ListNode* head = nullptr;

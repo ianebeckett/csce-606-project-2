@@ -67,6 +67,30 @@ so you can retry later.
 Use **My submissions** to revisit your own attempts. **Try this problem again**
 restores your latest submitted code. Sign out when finished.
 
+### C++ compiler errors
+
+If your C++ code does not compile, the result page shows your submitted code
+with a number beside each line. Each compiler error appears under the line it
+belongs to, for example "Line 4, column 12: expected ';' before 'return'". The
+card also says how many errors there were. This works without JavaScript.
+
+The compiler sometimes reports a missing `;` on the next line, because it only
+notices the problem when it reaches the next piece of code. If an error points
+at a line that looks fine, check the end of the line above it.
+
+If your code uses preprocessor features other than standard library
+`#include <...>` lines, `#define`, `#undef` and `#if`, the page shows a general
+"could not be compiled" message instead of line-by-line errors.
+
+If your code compiles on its own but the judge cannot call it, the page shows
+the signature your `Solution` class needs. Compare it with your method name,
+parameters, and return type.
+
+At most 10 errors are shown, and the page says "Showing the first 10 errors."
+when there are more. Fix the first errors and submit again, since later ones are
+often caused by earlier ones. If no errors can be shown, you see "Your code
+could not be compiled." Ruby, Python, and Go keep their short messages.
+
 ## Choose your coach (Premium)
 
 The Socratic coach on each problem speaks as **Senior SWE** by default. Select

@@ -2,6 +2,8 @@
 <%= link_to "← My submissions", attempts_path, class: "back-link" %>
 <p class="eyebrow">SUBMISSION #<%= @attempt.id %></p><h1><%= @attempt.problem.title %></h1>
 <% pending = @attempt.judge_result == Attempt::PENDING %>
+<% diagnostics = @attempt.compiler_diagnostics %>
+<% compiler_errors = diagnostics && diagnostics["kind"] == "code" ? Array(diagnostics["items"]) : [] %>
 <%= tag.div class: [ "result-card", "result-#{@attempt.judge_result.parameterize}" ], role: "status",
   data: { attempt_id: @attempt.id, attempt_status_url: (attempt_path(@attempt, format: :json) if pending) } do %>
   <h2><%= @attempt.judge_result %></h2>
@@ -18,8 +20,16 @@
   <p class="case-count"><%= @attempt.passed_cases %> / <%= @attempt.total_cases %> test cases passed</p>
   <p class="muted">Language: <%= Attempt.language_version(@attempt.language) %> · <%= @attempt.created_at.strftime(ApplicationHelper::SUBMISSION_TIME_FORMAT) %></p>
   <% if @attempt.error_message.present? %><pre class="error-detail"><%= @attempt.error_message %></pre><% end %>
+  <% if compiler_errors.any? %>
+    <p><%= pluralize(compiler_errors.size, "error") %><% if compiler_errors.size == 10 %>. Showing the first 10 errors.<% end %></p>
+  <% end %>
 <% end %>
-<h2>Submitted <%= Attempt.language_name(@attempt.language) %> code</h2><pre class="saved-code"><code><%= @attempt.code %></code></pre>
+<h2>Submitted <%= Attempt.language_name(@attempt.language) %> code</h2>
+<% if compiler_errors.any? %>
+  <%= render "shared/numbered_code", code: @attempt.code, notes_by_line: compiler_errors.group_by { _1["line"] }, note_partial: "attempts/compiler_error" %>
+<% else %>
+  <pre class="saved-code"><code><%= @attempt.code %></code></pre>
+<% end %>
 <% unless current_user.premium? %><p class="muted">AI code review is available to Premium members. <%= link_to "Upgrade my account", account_path %></p><% end %>
 <div class="attempt-actions">
   <% if current_user.premium? && @attempt.code_review_message %>
