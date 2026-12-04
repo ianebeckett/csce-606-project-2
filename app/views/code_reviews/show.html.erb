@@ -8,19 +8,8 @@
 </div>
 <h2>Your code with suggestions</h2>
 <% by_line = suggestions_by_line(@review) %>
-<ol class="review-code">
-  <% @attempt.code.lines.each_with_index do |line, index| %>
-    <li><pre><code><%= line.chomp %></code></pre>
-      <% Array(by_line[index + 1]).each do |suggestion| %>
-        <div class="review-suggestion">
-          <span class="badge category"><%= category_label(suggestion) %></span>
-          <span class="muted small"><%= suggestion_lines(suggestion) %></span>
-          <p><%= suggestion.message %></p>
-        </div>
-      <% end %>
-    </li>
-  <% end %>
-</ol>
+<%= render "shared/numbered_code", code: @attempt.code, notes_by_line: by_line,
+      note_partial: "code_reviews/suggestion" %>
 <% general = general_suggestions(@review) %>
 <% if general.any? %>
   <h2>General suggestions</h2>

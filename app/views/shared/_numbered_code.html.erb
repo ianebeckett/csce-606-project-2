@@ -1,0 +1,9 @@
+<ol class="review-code">
+  <% code.lines.each_with_index do |line, index| %>
+    <li><pre><code><%= line.chomp %></code></pre>
+      <% Array(notes_by_line[index + 1]).each do |note| %>
+        <%= render note_partial, note: note %>
+      <% end %>
+    </li>
+  <% end %>
+</ol>
