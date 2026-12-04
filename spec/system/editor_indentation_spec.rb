@@ -6,7 +6,7 @@ RSpec.describe "Editor indentation", :integration, :docker, type: :system do
 
   let(:problem) { Problem.find_by!(slug: "contains-duplicate") }
 
-  before { driven_by(:cuprite) }
+  before { driven_by(:cuprite, options: { process_timeout: 30 }) }
 
   def sign_in_through_form(user)
     visit new_session_path
