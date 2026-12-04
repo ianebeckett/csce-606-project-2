@@ -77,6 +77,11 @@ jobs:
         run: JUDGE_INTEGRATION=1 bundle exec rspec
       - name: Run Cucumber and require at least 90% acceptance coverage
         if: ${{ !cancelled() }}
+
+      - name: Run Cucumber and require at least 90% acceptance coverage
+        if: ${{ !cancelled() }}
+        env:
+          MOZ_HEADLESS: "1"
         run: JUDGE_INTEGRATION=1 bundle exec cucumber --no-profile --strict
       - name: Run retained Minitest tests
         if: ${{ !cancelled() }}
