@@ -21,9 +21,17 @@ JavaScript and template coverage are outside this Ruby measurement.
 Browser checks exercise the native editor, its four grammars, editing behavior,
 and highlighting and JavaScript fallbacks. Install Node dependencies with
 `npm ci`, then run `npm run test:editor`. The checks use an installed Chrome or
-Chromium; set `CHROME_PATH` if it is not in a standard location. They use a
-local test fixture rather than the Rails server; the request and Cucumber tests
-cover the server-rendered practice and interview forms.
+Chromium; set `CHROME_PATH` if it is not in a standard location. These checks use
+a local browser fixture.
+
+RSpec also opens the Rails practice and interview pages in Chrome. The system
+specs check the interview lock, keyboard navigation, and whether Python source
+typed with the indentation shortcuts reaches the judge and passes all cases.
+With Chrome, PostgreSQL, and the judge image available, run:
+
+```sh
+COVERAGE=0 JUDGE_INTEGRATION=1 bundle exec rspec spec/system/editor_indentation_spec.rb
+```
 
 ## Test speed and external services
 

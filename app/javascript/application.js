@@ -1,5 +1,73 @@
 // Configure your import map in config/importmap.rb. Read more: https://github.com/rails/importmap-rails
 
+const replaceEditorText = (field, start, end, text, nextStart = start + text.length, nextEnd = nextStart) => {
+  if (field.value.slice(start, end) === text) return true
+
+  const { selectionStart, selectionEnd, selectionDirection } = field
+  field.setSelectionRange(start, end)
+  const edited = text ? document.execCommand("insertText", false, text) : document.execCommand("delete")
+  if (edited) field.setSelectionRange(nextStart, nextEnd, selectionDirection)
+  else field.setSelectionRange(selectionStart, selectionEnd, selectionDirection)
+  return edited
+}
+
+const indentEditorLines = (field, lineStart, indent, outdent) => {
+  const { value, selectionStart, selectionEnd } = field
+  const lastSelected = selectionEnd > selectionStart ? selectionEnd - 1 : selectionEnd
+  const nextNewline = value.indexOf("\n", lastSelected)
+  const lastLineEnd = nextNewline === -1 ? value.length : nextNewline
+  const prefix = outdent ? "" : indent
+  let offset = lineStart
+  let nextStart = selectionStart
+  let nextEnd = selectionEnd
+  const editedLines = value.slice(lineStart, lastLineEnd).split("\n").map((line) => {
+    const leadingIndent = line.startsWith("\t") ? 1 : line.slice(0, indent.length).match(/^ */)[0].length
+    const removed = outdent ? leadingIndent : 0
+    if (selectionStart >= offset) nextStart += prefix.length - Math.min(removed, selectionStart - offset)
+    if (selectionEnd >= offset) nextEnd += prefix.length - Math.min(removed, selectionEnd - offset)
+    offset += line.length + 1
+    return prefix + line.slice(removed)
+  })
+  return replaceEditorText(field, lineStart, lastLineEnd, editedLines.join("\n"), nextStart, nextEnd)
+}
+
+const setUpEditorIndentation = (field, language) => {
+  if (!document.queryCommandSupported("insertText") || !document.queryCommandSupported("delete")) return
+
+  const indent = language === "python" ? "    " : "  "
+  const shortcuts = field.form?.querySelector("[data-editor-shortcuts]")
+  if (shortcuts) {
+    shortcuts.hidden = false
+    field.setAttribute("aria-describedby", shortcuts.id)
+  }
+
+  let tabMovesFocus = false
+  field.addEventListener("blur", () => { tabMovesFocus = false })
+  field.addEventListener("keydown", (event) => {
+    if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || field.readOnly) return
+    if (event.key === "Escape") {
+      tabMovesFocus = true
+      return
+    }
+    if (event.key === "Tab" && tabMovesFocus) {
+      tabMovesFocus = false
+      return
+    }
+    if (event.key !== "Tab" && (event.key !== "Enter" || event.shiftKey)) return
+
+    const { value, selectionStart, selectionEnd } = field
+    const lineStart = selectionStart === 0 ? 0 : value.lastIndexOf("\n", selectionStart - 1) + 1
+    if (event.key === "Tab") {
+      if (indentEditorLines(field, lineStart, indent, event.shiftKey)) event.preventDefault()
+    } else {
+      const leadingWhitespace = value.slice(lineStart, selectionStart).match(/^[ \t]+/)?.[0]
+      if (leadingWhitespace && replaceEditorText(field, selectionStart, selectionEnd, "\n" + leadingWhitespace)) {
+        event.preventDefault()
+      }
+    }
+  })
+}
+
 const setUpCodeEditors = () => {
   document.querySelectorAll("[data-syntax-language]").forEach((container) => {
     if (container.dataset.editorReady) return
@@ -29,6 +97,7 @@ const setUpCodeEditors = () => {
       highlight.scrollTop = field.scrollTop
       highlight.scrollLeft = field.scrollLeft
     })
+    setUpEditorIndentation(field, container.dataset.syntaxLanguage)
     container.dataset.editorReady = "true"
     render()
   })
@@ -44,11 +113,15 @@ if (document.readyState === "loading") {
 // data-submit-on-ctrl-enter. Its form's button still works without JavaScript.
 document.addEventListener("keydown", (event) => {
   const field = event.target
-  if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey)) return
+  if (event.defaultPrevented || event.isComposing || event.key !== "Enter" || !(event.ctrlKey || event.metaKey)) return
   if (!(field instanceof HTMLTextAreaElement) || !field.hasAttribute("data-submit-on-ctrl-enter")) return
+  const { form } = field
+  if (!form) return
+  const submitter = Array.from(form.elements).find((control) => control.type === "submit" && !control.matches(":disabled"))
+  if (!submitter) return
 
   event.preventDefault()
-  field.form?.requestSubmit()
+  if (!event.repeat) form.requestSubmit(submitter)
 })
 
 
