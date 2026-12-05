@@ -94,9 +94,8 @@ could not be compiled." Ruby, Python, and Go keep their short messages.
 ## Choose your coach (Premium)
 
 The Socratic coach on each problem speaks as **Senior SWE** by default. Select
-**Switch to Senior Grug** at the top of the coach panel, or on **My account**,
-to be coached in the voice
-of the grug-brained developer instead: short plain words and a deep distrust
+**Switch to Senior Grug** at the top of the coach panel to be coached in the
+voice of the grug-brained developer instead: short plain words and a deep distrust
 of complexity. The coaching steps, the questions, and the editor lock are the
 same for both coaches; only the wording changes. The switch applies to your
 next message, including conversations you started today, and you can switch
