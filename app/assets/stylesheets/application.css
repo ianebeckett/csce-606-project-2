@@ -978,3 +978,51 @@ input[type=submit]:disabled { opacity: .65; cursor: progress; }
 .coach-switch { margin: 0; }
 .chat-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
 .chat-note { margin: .6rem 0 0; }
+
+.format-controls:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.format-controls [data-format-code],
+.format-controls .format-history > summary {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #34363f;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.format-history {
+  position: relative;
+}
+
+.format-history > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.format-history > summary::after {
+  content: "▾";
+  margin-left: 0.4rem;
+}
+
+.format-history-options {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  left: 0;
+  z-index: 2;
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.375rem;
+  border: 1px solid #34363f;
+  border-radius: 0.375rem;
+  background: #1b1d23;
+  white-space: nowrap;
+}

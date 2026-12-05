@@ -38,3 +38,7 @@ group :development do
   gem "web-console"
   gem "rubocop", require: false
 end
+
+gem "syntax_tree", "~> 6.3"
+
+gem "selenium-webdriver", "~> 4.54", group: :test

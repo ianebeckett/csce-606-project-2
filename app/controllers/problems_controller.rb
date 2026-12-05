@@ -1,6 +1,7 @@
 class ProblemsController < ApplicationController
   include RoadmapAccess
 
+
   def index
     @topic = Topic.find(params[:topic]) if params[:topic].present?
     return if @topic && !require_unlocked_topic(@topic)
@@ -37,5 +38,39 @@ class ProblemsController < ApplicationController
     code = (previous&.code.presence unless params[:fresh].present?) || @problem.starter_code_for(@language)
     @attempt = Attempt.new(code: code, language: @language)
     @coaching_session = current_user.practice_sessions.for_today(@problem) if current_user.premium?
+  end
+  def format_code
+    @problem = Problem.includes(:test_cases).find_by!(slug: params[:id])
+    return unless require_unlocked_topic(@problem.topic)
+
+    draft = params.require(:attempt).permit(:language, :code)
+    @language = draft[:language]
+    return head :bad_request unless Attempt::LANGUAGES.include?(@language)
+
+    source = draft[:code].to_s
+    result = case @language
+    when "ruby"
+               CodeFormatter.format_ruby(source)
+    when "python"
+               CodeFormatter.format_python(source)
+    when "go"
+               CodeFormatter.format_go(source)
+    when "cpp"
+               CodeFormatter.format_cpp(source)
+    else
+               { code: source, error: "Formatting is unavailable for this language." }
+    end
+
+    respond_to do |format|
+      format.json { render json: result }
+
+      format.html do
+        # Build an unsaved draft so the practice editor displays the returned code
+        @attempt = Attempt.new(language: @language, code: result[:code])
+        @coaching_session = current_user.practice_sessions.for_today(@problem) if current_user.premium?
+        flash.now[:alert] = result[:error] if result[:error]
+        render :show
+      end
+    end
   end
 end

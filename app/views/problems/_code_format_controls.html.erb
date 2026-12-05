@@ -1,0 +1,29 @@
+<div class="format-controls" data-format-controls hidden>
+  <button type="button" class="button" data-format-code
+          data-format-url="<%= format_code_problem_path(problem) %>">
+    Reformat Code
+  </button>
+
+  <details class="format-history">
+    <summary class="button">Edit</summary>
+    <div class="format-history-options">
+      <button type="button" data-undo-format disabled>Undo</button>
+      <button type="button" data-redo-format disabled>Redo</button>
+    </div>
+  </details>
+
+  <span role="status" data-format-status></span>
+</div>
+
+<% if controller_path == "problems" %>
+  <noscript>
+    <div class="format-controls">
+      <button type="submit"
+              data-format-code
+              formaction="<%= format_code_problem_path(problem) %>"
+              formnovalidate>
+        Reformat Code
+      </button>
+    </div>
+  </noscript>
+<% end %>
