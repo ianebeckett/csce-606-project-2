@@ -1,3 +1,19 @@
+# Sprint 1 Planning
+
+**Sprint dates:** October 19–30, 2026, from the first Daily Scrum updates to
+the Sprint 1 Review.
+
+## Sprint Goal
+
+Deliver a usable first version of Code Coach: a learner can find a problem
+on the roadmap, submit Ruby code to the online judge and see the result, get
+AI code review and Socratic coaching, and track progress through spaced
+repetition and learning history. This covers the six Round 1 user stories
+(US1–US4, US6, US7) below.
+
+This goal was written down after the Sprint, from the stories the team
+selected at Planning; confirm the wording with the team.
+
 ## Round 1 — Parallel Development (All 6 Members)
 
 | Person | User Story | Story Points |

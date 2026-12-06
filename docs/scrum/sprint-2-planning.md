@@ -5,6 +5,17 @@ Ian on November 23. The merge targets below are the original targets, not
 completion evidence. See the [daily report](sprint-2-daily-scrum.md) and
 [Sprint 3 planning](sprint-3-planning.md) for the handoff.
 
+## Sprint Goal
+
+Put Code Coach in front of real users: deploy it to production on
+PostgreSQL, let learners practice in more languages than Ruby, add a
+Premium account page, and complete post-session feedback. Deployment is
+the first priority.
+
+This goal was written down after the Sprint, from the work the team
+selected at Planning and the professor's request for deployment and
+C++, Go, and Python; confirm the wording with the team.
+
 | Person | Work | Issue | Story points | Merge target |
 | --- | --- | --- | ---: | --- |
 | Ian Beckett (`ianebeckett`) | Cloud deployment and database migration | [#79: Deploy the app to production](https://github.com/ianebeckett/csce-606-project-2/issues/79) | 8 | November 16 |
