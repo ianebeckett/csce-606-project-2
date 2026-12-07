@@ -77,7 +77,7 @@ Each rubric item and where to find it.
 | | Sprint 1 (Oct 20 – Nov 2) | Sprint 2 (Nov 3 – Nov 23) | Sprint 3 (Nov 23 – Dec 7) |
 |---|---|---|---|
 | Sprint Planning | [Planning](docs/scrum/sprint-1-planning.md) | [Planning](docs/scrum/sprint-2-planning.md) | [Planning](docs/scrum/sprint-3-planning.md) |
-| Daily Scrum | [Daily log](docs/scrum/sprint-1-daily-scrum.md) | [Daily log](docs/scrum/sprint-2-daily-scrum.md) | [Issue #62](https://github.com/ianebeckett/csce-606-project-2/issues/62) |
+| Daily Scrum | [Daily log](docs/scrum/sprint-1-daily-scrum.md) | [Daily log](docs/scrum/sprint-2-daily-scrum.md) | [Daily log](docs/scrum/sprint-3-daily-scrum.md) |
 | Sprint Review | [Review](docs/scrum/sprint-1-review.md) | [Review](docs/scrum/sprint-2-review.md) | [Review](docs/scrum/sprint-3-review.md) |
 | Sprint Retrospective | [Retrospective](docs/scrum/sprint-1-retrospective.md) | [Retrospective](docs/scrum/sprint-2-retrospective.md) | [Retrospective](docs/scrum/sprint-3-retrospective.md) |
 
