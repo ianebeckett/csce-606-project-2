@@ -61,3 +61,22 @@ CI requires separate RSpec, Cucumber, and combined line coverage of at least
 ordinary Cucumber language scenarios use scripted process results. The full
 commands above include real judging. See [quality checks](docs/quality.md) for
 focused test commands, coverage reports, and test guidelines.
+
+### Code formatting
+
+In the practice and interview editors, select a language and click **Reformat Code**
+to format the current draft. Formatting leaves the draft unsubmitted. Use
+**Edit → Undo** to restore the previous version or **Edit → Redo** to reapply
+the change. If formatting fails, the editor keeps the original draft.
+
+| Language | Formatter setup                                                                                         |
+| --- |---------------------------------------------------------------------------------------------------------|
+| Ruby | `bundle install` installs the Syntax Tree gem.                                                          |
+| Python | Install Ruff with support for the `py3.15` target.                                                      |
+| Go | Install Go and make `gofmt` available on `PATH`.                                                        |
+| C++ | Install `clang-format` and the Python packages `tree-sitter` and `tree-sitter-cpp` for syntax checking. |
+
+The Rails server and test process must be able to find these tools. If Ruff
+or clang-format is outside `PATH`, set `RUFF_BIN` or `CLANG_FORMAT_BIN` to
+its executable path. Set `CPP_PARSER_PYTHON` to the Python executable where
+the tree-sitter packages are installed.

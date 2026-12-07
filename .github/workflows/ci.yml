@@ -46,6 +46,29 @@ jobs:
         uses: ruby/setup-ruby@v1
         with:
           bundler-cache: true
+      - name: Set up code formatters
+        run: |
+          python3 -m venv "$RUNNER_TEMP/code-formatters"
+          bin="$RUNNER_TEMP/code-formatters/bin"
+          "$bin/python" -m pip install \
+            ruff==0.17.6 \
+            tree-sitter==0.27.0 \
+            tree-sitter-cpp==0.23.4
+
+          if ! command -v clang-format >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y clang-format
+          fi
+
+          echo "RUFF_BIN=$bin/ruff" >> "$GITHUB_ENV"
+          echo "CPP_PARSER_PYTHON=$bin/python" >> "$GITHUB_ENV"
+          echo "CLANG_FORMAT_BIN=$(command -v clang-format)" >> "$GITHUB_ENV"
+
+          echo 'x=1' | "$bin/ruff" format --isolated --target-version py315 -
+          "$bin/python" -c 'from tree_sitter import Language, Parser; import tree_sitter_cpp; Parser(Language(tree_sitter_cpp.language()))'
+          gofmt -h 2>&1 | head -1
+          command -v gofmt
+          clang-format --version
       - name: Build isolated Ruby executor
         run: bin/judge-build
       - name: Prepare test database
@@ -54,6 +77,8 @@ jobs:
         run: JUDGE_INTEGRATION=1 bundle exec rspec
       - name: Run Cucumber and require at least 90% acceptance coverage
         if: ${{ !cancelled() }}
+        env:
+          MOZ_HEADLESS: "1"
         run: JUDGE_INTEGRATION=1 bundle exec cucumber --no-profile --strict
       - name: Run retained Minitest tests
         if: ${{ !cancelled() }}
