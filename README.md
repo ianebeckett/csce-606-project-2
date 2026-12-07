@@ -1,82 +1,91 @@
 # Code Coach
 
-## Getting started
+Code Coach helps students prepare for coding interviews. It combines a
+prerequisite-based roadmap, an online judge for Ruby, Python, Go, and C++,
+spaced-repetition reviews, and Premium AI coaching, code review, and mock
+interviews.
 
-### Use the deployed app
+- **Live app:** <https://codecoach-368f4d281974.herokuapp.com/>
+- **Project tracker:** [GitHub Project](https://github.com/users/ianebeckett/projects/3)
+- **Team:** Ian Beckett (`ianebeckett`), Han-Ju Chen (`Future-Outlier`),
+  Eugene Ku (`Eugene29`), Michael Zhou (`Mick1011`), Chibuzo Ufomba
+  (`cufomba-tamu`), Salvador Pruneda (`Spruneda134`)
 
-1. Open <https://codecoach-368f4d281974.herokuapp.com/> and select
-   **Create account**. Use any email and a password of at least 12 characters.
+## Try it
+
+1. Open the [live app](https://codecoach-368f4d281974.herokuapp.com/) and
+   select **Create account**. Any email works; passwords need 12+ characters.
 2. Open **Roadmap & Practice**, pick an unlocked topic, and submit a solution.
-3. To try Premium (the Socratic coach and AI code review), select
-   **My account**, then **Upgrade to Premium**. This is a free mock toggle.
+3. Select **My account → Upgrade to Premium** (a free mock toggle) to try the
+   AI coach, AI code review, and interview mode.
 
-See the [user guide](docs/user_guide.md) for how the roadmap, practice, and
-reviews work.
+The [user guide](docs/user_guide.md) walks through every feature.
 
-### Run locally
+## Run locally
 
-Install Git, Ruby 4.0.10, Bundler 4.0.19, GNU Make, and Docker (Docker Desktop
-on macOS/Windows, or Docker Engine with the Compose plugin on Linux).
-
-1. Clone this repository.
-2. Start Docker and confirm `docker info` succeeds without `sudo`.
-3. Run `make run`.
-4. Open <http://127.0.0.1:3000> and select **Create account**.
-
-`make run` starts PostgreSQL 17 in Docker and prepares the development and test
-databases. To enable AI features, run `OPENAI_API_KEY="your-key" make run`.
-
-See [configuration](docs/configuration.md) for database, AI, and Premium
-settings, and [troubleshooting](docs/troubleshooting.md) if setup fails.
-
-## Architecture and data model
-
-See the [application architecture](docs/architecture.md) for runtime components
-and data flow, and the [database ERD](docs/schema.md) for tables and relationships.
-
-## Running tests
-
-For a quick (~10 second) run during development:
+Install Git, Ruby 4.0.10, Bundler 4.0.19, GNU Make, and Docker, then:
 
 ```sh
-bin/test-fast
+git clone https://github.com/ianebeckett/csce-606-project-2.git
+cd csce-606-project-2
+make run            # add OPENAI_API_KEY="your-key" to enable AI features
 ```
 
-Before opening a pull request, run the full suite that CI runs:
+Open <http://127.0.0.1:3000>. If setup fails, see
+[troubleshooting](docs/troubleshooting.md).
+
+## Run the tests
 
 ```sh
-bin/judge-build
-docker compose up -d --wait db
-RAILS_ENV=test bin/rails db:prepare
-export COVERAGE_ROOT="$(mktemp -d)"
-JUDGE_INTEGRATION=1 bundle exec rspec
-JUDGE_INTEGRATION=1 bundle exec cucumber --no-profile --strict
-bin/rails test
-bundle exec ruby test_support/merge_coverage.rb
-bin/rubocop --fail-level info
+bin/test-fast       # ~10-second check during development
 ```
 
-CI requires separate RSpec, Cucumber, and combined line coverage of at least
-90%, plus zero RuboCop offenses. Ordinary RSpec runs skip compiler integration;
-ordinary Cucumber language scenarios use scripted process results. The full
-commands above include real judging. See [quality checks](docs/quality.md) for
-focused test commands, coverage reports, and test guidelines.
+The full suite that CI runs, with the coverage and RuboCop gates, is in
+[quality checks](docs/quality.md#full-validation).
 
-### Code formatting
+---
 
-In the practice and interview editors, select a language and click **Reformat Code**
-to format the current draft. Formatting leaves the draft unsubmitted. Use
-**Edit → Undo** to restore the previous version or **Edit → Redo** to reapply
-the change. If formatting fails, the editor keeps the original draft.
+## Grading guide
 
-| Language | Formatter setup                                                                                         |
-| --- |---------------------------------------------------------------------------------------------------------|
-| Ruby | `bundle install` installs the Syntax Tree gem.                                                          |
-| Python | Install Ruff with support for the `py3.15` target.                                                      |
-| Go | Install Go and make `gofmt` available on `PATH`.                                                        |
-| C++ | Install `clang-format` and the Python packages `tree-sitter` and `tree-sitter-cpp` for syntax checking. |
+Each rubric item and where to find it.
 
-The Rails server and test process must be able to find these tools. If Ruff
-or clang-format is outside `PATH`, set `RUFF_BIN` or `CLANG_FORMAT_BIN` to
-its executable path. Set `CPP_PARSER_PYTHON` to the Python executable where
-the tree-sitter packages are installed.
+### Code and code accessories
+
+| Rubric item | Where to look |
+|---|---|
+| User stories | Each [Cucumber feature](features/) opens with its user story; all stories are in the [Product backlog](https://github.com/users/ianebeckett/projects/3/views/3) |
+| Acceptance tests (Cucumber, happy and sad paths) | [`features/`](features/) |
+| Unit tests (RSpec) | [`spec/`](spec/) |
+| Coverage ≥ 90% (acceptance, unit, combined) and zero RuboCop offenses | Enforced by the **Quality of Work** job in [CI](.github/workflows/ci.yml); reports are uploaded on each [CI run](https://github.com/ianebeckett/csce-606-project-2/actions); details in [quality checks](docs/quality.md) |
+| Comments and commit messages | Rules in [CONTRIBUTING.md](CONTRIBUTING.md) and the [commit template](.gitmessage), enforced by the [message check](.github/workflows/messages.yml); see the [commit log](https://github.com/ianebeckett/csce-606-project-2/commits/main) |
+| Branches and pull requests | `main` is protected; features use named branches and are merged through reviewed [pull requests](https://github.com/ianebeckett/csce-606-project-2/pulls?q=is%3Apr+is%3Amerged) using the [PR template](.github/pull_request_template.md) |
+
+### Other documentation
+
+| Rubric item | Where to look |
+|---|---|
+| Technical documentation: zero to deployed | [Run locally](#run-locally), [configuration](docs/configuration.md), [Heroku deployment](docs/heroku.md) |
+| Architecture diagrams | [System architecture](docs/architecture.md), [database ERD](docs/schema.md) |
+| User guide | [User guide](docs/user_guide.md) |
+| Architecture Decision Records | [`docs/adr/`](docs/adr/) |
+| Debug pointers | [Troubleshooting](docs/troubleshooting.md), [background judging](docs/background_judge.md), [C++ compiler diagnostics](docs/cpp-compiler-diagnostics.md) |
+
+### Scrum events
+
+| | Sprint 1 (Oct 20 – Nov 2) | Sprint 2 (Nov 3 – Nov 23) | Sprint 3 (Nov 23 – Dec 7) |
+|---|---|---|---|
+| Sprint Planning | [Planning](docs/scrum/sprint-1-planning.md) | [Planning](docs/scrum/sprint-2-planning.md) | [Planning](docs/scrum/sprint-3-planning.md) |
+| Daily Scrum | [Daily log](docs/scrum/sprint-1-daily-scrum.md) | [Daily log](docs/scrum/sprint-2-daily-scrum.md) | [Issue #62](https://github.com/ianebeckett/csce-606-project-2/issues/62) |
+| Sprint Review | [Review](docs/scrum/sprint-1-review.md) | [Review](docs/scrum/sprint-2-review.md) | [Review](docs/scrum/sprint-3-review.md) |
+| Sprint Retrospective | [Retrospective](docs/scrum/sprint-1-retrospective.md) | [Retrospective](docs/scrum/sprint-2-retrospective.md) | [Retrospective](docs/scrum/sprint-3-retrospective.md) |
+
+### Scrum artifacts
+
+| Rubric item | Where to look |
+|---|---|
+| Product Goal | Develop interview problem-solving skills through structured practice, coaching, and retention |
+| Product Backlog | [Product backlog view](https://github.com/users/ianebeckett/projects/3/views/3) |
+| Product burnup | [Product burnup](docs/scrum/burnup.md#product-burnup) |
+| Sprint Backlogs | [Sprint backlog view](https://github.com/users/ianebeckett/projects/3/views/7) and each sprint's planning doc above |
+| Sprint burnups | [Sprint 1–3 burnups](docs/scrum/burnup.md) |
+| Increments | The [live app](https://codecoach-368f4d281974.herokuapp.com/); each sprint review lists its Increments; the Definition of Done gates are in [quality checks](docs/quality.md) |

@@ -80,3 +80,22 @@ submission pages link to this page through **Upgrade my account**.
 
 The Premium role alone does not configure the AI service; without
 `OPENAI_API_KEY`, the coach and AI code review show an "unavailable" message.
+
+## Code formatters
+
+The **Reformat Code** button in the practice and interview editors calls a
+formatter for the selected language. Formatting leaves the draft unsubmitted,
+**Edit → Undo** and **Edit → Redo** restore or reapply it, and the editor keeps
+the original draft if formatting fails.
+
+| Language | Formatter setup |
+| --- | --- |
+| Ruby | `bundle install` installs the Syntax Tree gem. |
+| Python | Install Ruff with support for the `py3.15` target. |
+| Go | Install Go and make `gofmt` available on `PATH`. |
+| C++ | Install `clang-format` and the Python packages `tree-sitter` and `tree-sitter-cpp` for syntax checking. |
+
+The Rails server and test process must be able to find these tools. If Ruff
+or clang-format is outside `PATH`, set `RUFF_BIN` or `CLANG_FORMAT_BIN` to
+its executable path. Set `CPP_PARSER_PYTHON` to the Python executable where
+the tree-sitter packages are installed.
