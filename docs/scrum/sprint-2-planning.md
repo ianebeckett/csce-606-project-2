@@ -1,8 +1,10 @@
 # Sprint 2 Planning
 
-**Sprint dates:** October 30–November 23, 2026, confirmed retrospectively by
-Ian on November 23. The merge targets below are the original targets, not
-completion evidence. See the [daily report](sprint-2-daily-scrum.md) and
+**Sprint dates:** November 3–November 23, 2026. Sprint 1's Review and
+Retrospective ran through November 2, so Sprint 2 begins the next day; on
+November 23 the Sprint 2 Review in the morning hands off to Sprint 3 Planning
+in the afternoon. See the [burnup charts](burnup.md). The merge targets
+below are the original targets, not completion evidence. See the [daily report](sprint-2-daily-scrum.md) and
 [Sprint 3 planning](sprint-3-planning.md) for the handoff.
 
 ## Sprint Goal

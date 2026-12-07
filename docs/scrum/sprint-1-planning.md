@@ -1,7 +1,7 @@
 # Sprint 1 Planning
 
-**Sprint dates:** October 19–30, 2026, from the first Daily Scrum updates to
-the Sprint 1 Review.
+**Sprint dates:** October 20–November 2, 2026, ending with the Sprint Review,
+Retrospective, and mid-project deliverables. See the [burnup charts](burnup.md).
 
 ## Sprint Goal
 
