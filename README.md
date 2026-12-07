@@ -11,7 +11,9 @@ interviews.
   Eugene Ku (`Eugene29`), Michael Zhou (`Mick1011`), Chibuzo Ufomba
   (`cufomba-tamu`), Salvador Pruneda (`Spruneda134`)
 
-## Try it
+## Getting started
+
+### Use the deployed app
 
 1. Open the [live app](https://codecoach-368f4d281974.herokuapp.com/) and
    select **Create account**. Any email works; passwords need 12+ characters.
@@ -21,7 +23,7 @@ interviews.
 
 The [user guide](docs/user_guide.md) walks through every feature.
 
-## Run locally
+### Run locally
 
 Install Git, Ruby 4.0.10, Bundler 4.0.19, GNU Make, and Docker, then:
 
@@ -85,7 +87,7 @@ Each rubric item and where to find it.
 |---|---|
 | Product Goal | Develop interview problem-solving skills through structured practice, coaching, and retention |
 | Product Backlog | [Product backlog view](https://github.com/users/ianebeckett/projects/3/views/3) |
-| Product burnup | [Product burnup](docs/scrum/burnup.md#product-burnup) |
+| Product burndown | [Product burndown](docs/scrum/burndown.md#product-burndown) |
 | Sprint Backlogs | [Sprint backlog view](https://github.com/users/ianebeckett/projects/3/views/7) and each sprint's planning doc above |
-| Sprint burnups | [Sprint 1–3 burnups](docs/scrum/burnup.md) |
+| Sprint burndowns | [Sprint 1–3 burndowns](docs/scrum/burndown.md) |
 | Increments | The [live app](https://codecoach-368f4d281974.herokuapp.com/); each sprint review lists its Increments; the Definition of Done gates are in [quality checks](docs/quality.md) |
