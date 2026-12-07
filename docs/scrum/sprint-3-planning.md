@@ -3,7 +3,7 @@
 **Planning allocation recorded:** November 23, 2026, from Ian's supplied team
 assignments. **Sprint:** November 23–December 7, 2026, ending on the project
 due date (December 5 was the original tentative target). November 23 is the
-handoff from Sprint 2. See the [burnup charts](burnup.md). Meeting attendance,
+handoff from Sprint 2. See the [burndown charts](burndown.md). Meeting attendance,
 capacity, estimates, and reviewer pairs have not been supplied.
 
 **Tracking:** [Planning #61](https://github.com/ianebeckett/csce-606-project-2/issues/61)

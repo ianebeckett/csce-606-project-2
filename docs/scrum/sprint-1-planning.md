@@ -1,7 +1,7 @@
 # Sprint 1 Planning
 
 **Sprint dates:** October 20–November 2, 2026, ending with the Sprint Review,
-Retrospective, and mid-project deliverables. See the [burnup charts](burnup.md).
+Retrospective, and mid-project deliverables. See the [burndown charts](burndown.md).
 
 ## Sprint Goal
 
