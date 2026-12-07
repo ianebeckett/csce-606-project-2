@@ -47,13 +47,13 @@ The full suite that CI runs, with the coverage and RuboCop gates, is in
 
 ---
 
-## Grading guide
+## Project guide
 
-Each rubric item and where to find it.
+Where to find the code, tests, documentation, and Scrum records.
 
-### Code and code accessories
+### Code and testing
 
-| Rubric item | Where to look |
+| Item | Where to look |
 |---|---|
 | User stories | Each [Cucumber feature](features/) opens with its user story; all stories are in the [Product backlog](https://github.com/users/ianebeckett/projects/3/views/3) |
 | Acceptance tests (Cucumber, happy and sad paths) | [`features/`](features/) |
@@ -62,9 +62,9 @@ Each rubric item and where to find it.
 | Comments and commit messages | Rules in [CONTRIBUTING.md](CONTRIBUTING.md) and the [commit template](.gitmessage), enforced by the [message check](.github/workflows/messages.yml); see the [commit log](https://github.com/ianebeckett/csce-606-project-2/commits/main) |
 | Branches and pull requests | `main` is protected; features use named branches and are merged through reviewed [pull requests](https://github.com/ianebeckett/csce-606-project-2/pulls?q=is%3Apr+is%3Amerged) using the [PR template](.github/pull_request_template.md) |
 
-### Other documentation
+### Technical and user documentation
 
-| Rubric item | Where to look |
+| Item | Where to look |
 |---|---|
 | Technical documentation: zero to deployed | [Run locally](#run-locally), [configuration](docs/configuration.md), [Heroku deployment](docs/heroku.md) |
 | Architecture diagrams | [System architecture](docs/architecture.md), [database ERD](docs/schema.md) |
@@ -83,7 +83,7 @@ Each rubric item and where to find it.
 
 ### Scrum artifacts
 
-| Rubric item | Where to look |
+| Item | Where to look |
 |---|---|
 | Product Goal | Develop interview problem-solving skills through structured practice, coaching, and retention |
 | Product Backlog | [Product backlog view](https://github.com/users/ianebeckett/projects/3/views/3) |
