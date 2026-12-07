@@ -1,6 +1,7 @@
 Feature: Read code in the practice and interview editors
   As a learner
   I want language-appropriate highlighting without losing my source
+  So that I can read and debug my solution
 
   Background:
     Given the six requested Easy problems are available

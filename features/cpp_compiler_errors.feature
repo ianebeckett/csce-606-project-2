@@ -1,4 +1,8 @@
 Feature: C++ compiler errors
+  As a learner submitting C++
+  I want actionable compiler errors shown beside my code
+  So that I can correct my solution and resubmit it
+
   Background:
     Given the six requested Easy problems are available
 
