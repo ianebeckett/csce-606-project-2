@@ -1,0 +1,36 @@
+## Ian Beckett — 4 points
+
+- **1 point.** As a coding interview candidate, I want to explore a prerequisite-aware roadmap and discover problems under each topic so that I know what to learn and practice next. [#8](https://github.com/ianebeckett/csce-606-project-2/issues/8)
+- **1 point.** As a Code Coach learner, I want to access the application at a stable public HTTPS URL so that I can practice and use my account without running the application locally. [#79](https://github.com/ianebeckett/csce-606-project-2/issues/79)
+- **1 point.** As a developer or TA, I want diagrams of the implemented system so I can understand its data, interfaces, and deployment. [#104](https://github.com/ianebeckett/csce-606-project-2/issues/104)
+- **1 point.** As a developer or TA, I want a reproducible path from a fresh clone to deployment so I can run and independently assess Code Coach. [#115](https://github.com/ianebeckett/csce-606-project-2/issues/115)
+
+## Eugene Ku — 4 points
+
+- **2 points.** As a candidate, I want to explain my algorithm before coding and answer follow-up questions so that I can discover gaps in my reasoning. [#11](https://github.com/ianebeckett/csce-606-project-2/issues/11)
+- **1 point.** As a signed-in learner, I want to upgrade my account from Free to Premium (and downgrade back) from my account page so that I can try Premium AI features and switch back without an admin running a console command. [#77](https://github.com/ianebeckett/csce-606-project-2/issues/77)
+- **1 point.** As an end user, I want a comprehensive guide so I can use the deployed learning workflows and recover from errors. [#115](https://github.com/ianebeckett/csce-606-project-2/issues/115)
+
+## Han-Ju Chen — 4 points
+
+- **1 point.** As a candidate, I want to execute my code against predefined cases and see clear error outcomes so that I can verify and debug my solution. [#7](https://github.com/ianebeckett/csce-606-project-2/issues/7)
+- **1 point.** As a learner, I want to select a supported programming language from a dropdown so that I can solve a problem in a language I know. [#80](https://github.com/ianebeckett/csce-606-project-2/issues/80)
+- **1 point.** As a learner, I want predictable indentation while editing a solution so I can focus on the algorithm. [#103](https://github.com/ianebeckett/csce-606-project-2/issues/103)
+- **1 point.** As a developer or TA, I want diagrams of the implemented system so I can understand its data, interfaces, and deployment. [#104](https://github.com/ianebeckett/csce-606-project-2/issues/104)
+
+## Salvador Pruneda — 4 points
+
+- **3 points.** As a learner, I want to review my practice history and performance trends so that I can recognize progress and weak topics. [#9](https://github.com/ianebeckett/csce-606-project-2/issues/9)
+- **1 point.** As a learner, I want language-appropriate syntax highlighting so I can read and debug my solution. [#105](https://github.com/ianebeckett/csce-606-project-2/issues/105)
+
+## Chibuzo Ufomba — 4 points
+
+- **2 points.** As a candidate, I want AI feedback on my submitted code so that I can improve correctness, efficiency, and code quality. [#6](https://github.com/ianebeckett/csce-606-project-2/issues/6)
+- **1 point.** As a candidate, I want to clarify an incomplete problem through a turn-based AI interviewer so that I can practice requirements discovery and adapting my solution. [#13](https://github.com/ianebeckett/csce-606-project-2/issues/13)
+- **1 point.** As a learner submitting C++, I want actionable compiler diagnostics beside my code so I can correct and resubmit it. [#107](https://github.com/ianebeckett/csce-606-project-2/issues/107)
+
+## Michael Zhou — 4 points
+
+- **1 point.** As a learner, I want past problems scheduled for review based on my performance so that I can retain concepts over time. [#10](https://github.com/ianebeckett/csce-606-project-2/issues/10)
+- **1 point.** As a learner completing a coaching session, I want a summary of conceptual accuracy and explanation quality so that I know what to improve. [#12](https://github.com/ianebeckett/csce-606-project-2/issues/12)
+- **2 points.** As a learner, I want an explicit Format action so I can make my solution readable without changing its behavior. [#106](https://github.com/ianebeckett/csce-606-project-2/issues/106)
