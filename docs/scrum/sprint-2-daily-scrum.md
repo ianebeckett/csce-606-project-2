@@ -1,26 +1,16 @@
 # Sprint 2 Daily Scrum
 
-**Sprint:** October 30–November 23, 2026, as clarified by Ian on November 23.
+**Sprint:** November 3–November 23, 2026. Sprint 1 ended on November 2 with
+its Review, Retrospective, and the mid-project deliverables, so updates from
+October 30–November 1 belong to Sprint 1 and are recorded only in the
+[Sprint 1 report](sprint-1-daily-scrum.md).
 **Tracking:** [Daily Scrum #58](https://github.com/ianebeckett/csce-606-project-2/issues/58)
 and [Sprint 2 planning](sprint-2-planning.md).
 
 Source: the Discord excerpt supplied by Ian. Entries below are reported work,
 not independent verification of completion or deployment. Dates are retained
 without times; undated messages remain separate. The duplicate Salvador
-November 10 update is recorded once. October 30–November 1 also appears in the
-[Sprint 1 report](sprint-1-daily-scrum.md); the later Sprint boundary clarification
-does not establish two separate meetings on those days.
-
-## November 1, 2026
-
-### Han-Ju
-
-- Done: Reviewed and merged Chibuzo's PR.
-
-### Ian Beckett
-
-- Done: Fixed CI by pinning Ruby; updated branch protection rules.
-- Next: Deliver mid-project artifacts.
+November 10 update is recorded once.
 
 ## November 4, 2026
 

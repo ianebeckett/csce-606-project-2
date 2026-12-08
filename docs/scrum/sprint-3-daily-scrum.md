@@ -1,7 +1,7 @@
 # Sprint 3 Daily Scrum
 
-**Sprint:** November 23–December 5, 2026, as recorded in
-[Sprint 3 planning](sprint-3-planning.md).
+**Sprint:** November 23–December 7, 2026, ending on the project due date, as
+recorded in [Sprint 3 planning](sprint-3-planning.md).
 **Tracking:** [Daily Scrum #62](https://github.com/ianebeckett/csce-606-project-2/issues/62).
 
 Source: the team's Discord daily-update channel. Entries below are reported

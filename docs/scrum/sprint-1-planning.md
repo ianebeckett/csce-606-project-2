@@ -1,7 +1,7 @@
 # Sprint 1 Planning
 
-**Sprint dates:** October 19–30, 2026, from the first Daily Scrum updates to
-the Sprint 1 Review.
+**Sprint dates:** October 20–November 2, 2026, ending with the Sprint Review,
+Retrospective, and mid-project deliverables. See the [burndown charts](burndown.md).
 
 ## Sprint Goal
 
@@ -16,14 +16,18 @@ selected at Planning; confirm the wording with the team.
 
 ## Round 1 — Parallel Development (All 6 Members)
 
+Story points match the [project tracker](https://github.com/users/ianebeckett/projects/3),
+where the team re-estimated every item on one shared scale; the
+[burndown charts](burndown.md) use the same values.
+
 | Person | User Story | Story Points |
 |---|---|---|
-| A | US1 — Roadmap & Problem Discovery | 8 |
-| B | US2 — Spaced Repetition | 5 |
-| C | US3 — AI Code Review | 8 |
-| D | US4 — Socratic Conceptual Auditing | 8 |
-| E | US6 — Learning History & Analytics | 8 |
-| F | **US7 — Online Judge & Error Recovery** | 8 |
+| A | US1 — Roadmap & Problem Discovery | 1 |
+| B | US2 — Spaced Repetition | 1 |
+| C | US3 — AI Code Review | 2 |
+| D | US4 — Socratic Conceptual Auditing | 2 |
+| E | US6 — Learning History & Analytics | 3 |
+| F | **US7 — Online Judge & Error Recovery** | 1 |
 
 All six members can start in parallel, using mock data where dependencies are not yet implemented. US7 is the highest priority.
 
@@ -31,7 +35,7 @@ All six members can start in parallel, using mock data where dependencies are no
 
 | Person | User Story | Story Points |
 |---|---|---|
-| B | US5 — Post-Session Feedback | 3 |
+| B | US5 — Post-Session Feedback | 1 |
 
 B starts US5 after completing US2. Integration requires US4.
 
